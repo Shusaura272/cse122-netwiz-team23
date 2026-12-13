@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cấu hình Thiết bị & Chương trình — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">⚙️ Cấu hình Thiết bị Mẫu & Chương trình học</h1>
+          <p class="page-subtitle">Quản lý bộ thiết bị chuẩn (PC, Switch, Router, Hub, Server) dùng trong Topology Editor và danh mục chương học.</p>
+        </div>
+      </div>
+
+      <section class="card mb-4">
+        <h2 class="card-title mb-3">➕ Thêm thiết bị mạng mẫu</h2>
+        <form id="deviceForm">
+          <div class="grid-4">
+            <div class="form-group">
+              <label class="form-label" for="devName">Tên thiết bị *</label>
+              <input id="devName" class="form-control" placeholder="VD: SW-3560" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="devType">Loại thiết bị</label>
+              <select id="devType" class="form-select">
+                <option value="PC">PC</option>
+                <option value="Switch">Switch</option>
+                <option value="Router">Router</option>
+                <option value="Hub">Hub</option>
+                <option value="Server">Server</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="devLayer">Tầng hoạt động</label>
+              <input id="devLayer" class="form-control" value="L2 (Data Link)" />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="devIp">IP mặc định</label>
+                <input id="devIp" class="form-control mono" placeholder="Tùy chọn" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="devPorts">Số cổng</label>
+                <input id="devPorts" type="number" class="form-control" value="24" min="1" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">➕ Lưu thiết bị mẫu</button>
+        </form>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-header">
+          <h2 class="card-title">🧰 Danh sách Thiết bị Mẫu</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Tên thiết bị</th><th>Loại</th><th>Tầng OSI</th><th>IP mặc định</th><th>Cổng</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="deviceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 Chương trình học môn Mạng máy tính</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Thứ tự</th><th>Tên chương & Nội dung</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="chapterTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/admin-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "admin" });
+    NetWizAdmin.initAdminDeviceConfig();
+  </script>
+</body>
+</html>

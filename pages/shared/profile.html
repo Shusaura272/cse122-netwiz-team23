@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ Cá nhân — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">👤 Hồ sơ Cá nhân</h1>
+          <p class="page-subtitle">Xem và cập nhật thông tin tài khoản đang đăng nhập.</p>
+        </div>
+      </div>
+      <div class="card" style="max-width:620px;">
+        <form id="profileForm">
+          <div class="form-group">
+            <label class="form-label" for="pfName">Họ và tên</label>
+            <input id="pfName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pfEmail">Email</label>
+            <input id="pfEmail" type="email" class="form-control" disabled />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="pfRole">Vai trò</label>
+              <input id="pfRole" class="form-control" disabled />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pfClass">Lớp / Đơn vị</label>
+              <input id="pfClass" class="form-control" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">💾 Lưu thay đổi</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script>
+    const u = NetWizUI.getCurrentUser();
+    NetWizUI.renderHeaderAndSidebar({ activeRole: u.role });
+    document.getElementById("pfName").value = u.name || "";
+    document.getElementById("pfEmail").value = u.email || "";
+    document.getElementById("pfRole").value = u.role || "";
+    document.getElementById("pfClass").value = u.className || "";
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      u.name = document.getElementById("pfName").value.trim();
+      u.className = document.getElementById("pfClass").value.trim();
+      NetWizUI.setCurrentUser(u);
+      if (u.id > 0) await NetWizAPI.update("users", u.id, { name: u.name, className: u.className }).catch(() => {});
+      NetWizUI.toast("Đã cập nhật hồ sơ cá nhân!", "success");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>403 Không có quyền truy cập — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <main class="auth-wrapper">
+    <div class="card auth-card" style="text-align:center;">
+      <div style="font-size:3rem;">🚫</div>
+      <h1 class="page-title">403 — Không có quyền truy cập</h1>
+      <p class="text-muted">Vai trò hiện tại của bạn không được phép mở trang quản trị này. Hãy chuyển vai trò hoặc đăng nhập bằng tài khoản phù hợp.</p>
+      <div class="flex gap-2 justify-between mt-3">
+        <a class="btn btn-secondary" href="../../index.html" style="flex:1;">Về Trang chủ</a>
+        <a class="btn btn-primary" href="login.html" style="flex:1;">Đăng nhập</a>
+      </div>
+    </div>
+  </main>
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script>NetWizUI.renderHeaderAndSidebar({ activeRole: "visitor" });</script>
+</body>
+</html>

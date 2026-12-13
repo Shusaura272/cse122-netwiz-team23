@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Quản trị — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🛡️ Quản trị Hệ thống NetWiz</h1>
+          <p class="page-subtitle">Giám sát tài khoản, khóa học, kho thiết bị mạng mẫu và trạng thái nguồn dữ liệu Mock API.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-warning btn-sm" id="resetDbBtn">↺ Khôi phục dữ liệu mẫu</button>
+          <a class="btn btn-primary btn-sm" href="admin-user-management.html">👥 Quản lý người dùng</a>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card"><span class="stat-label">Tổng người dùng</span><span class="stat-value" id="aKpiUsers">—</span><span class="stat-meta">SV, GV, Admin</span></div>
+        <div class="stat-card"><span class="stat-label">Khóa học</span><span class="stat-value" id="aKpiCourses" style="color:var(--primary)">—</span><span class="stat-meta">Chương trình CNTT</span></div>
+        <div class="stat-card"><span class="stat-label">Thiết bị mạng mẫu</span><span class="stat-value" id="aKpiDevices" style="color:var(--success)">—</span><span class="stat-meta">PC, Switch, Router, Hub</span></div>
+        <div class="stat-card"><span class="stat-label">Tổng sơ đồ tô pô</span><span class="stat-value" id="aKpiTopos">—</span><span class="stat-meta">Mẫu & bài thực hành</span></div>
+      </div>
+
+      <div class="alert alert-info mb-4">
+        <strong>Trạng thái kết nối dữ liệu:</strong> <span class="mono fw-bold" id="aApiMode">Đang kiểm tra...</span> — Hỗ trợ cả <code>npx json-server --watch db.json --port 3000</code> và chế độ tự động LocalStorage.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 Tổng hợp Thực thể Hệ thống</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Thực thể</th><th>Số lượng</th><th>Trạng thái chi tiết</th></tr>
+            </thead>
+            <tbody id="adminOverviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/admin-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "admin" });
+    NetWizAdmin.initAdminDashboard();
+  </script>
+</body>
+</html>
