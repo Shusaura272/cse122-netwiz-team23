@@ -1,0 +1,84 @@
+/* ==========================================================================
+   NetWiz — Responsive Styles (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .topo-workspace {
+    grid-template-columns: 200px 1fr;
+  }
+  .topo-inspector {
+    grid-column: 1 / -1;
+  }
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .topbar-nav {
+    display: none;
+  }
+  .sidebar {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .main-content {
+    padding: 18px 16px 40px;
+  }
+  .grid-3, .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .topo-workspace {
+    grid-template-columns: 1fr;
+  }
+  .bar-row {
+    grid-template-columns: 110px 1fr 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .brand-tag,
+  .role-switcher label {
+    display: none;
+  }
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding: 40px 16px;
+  }
+  .hero h1 {
+    font-size: 1.85rem;
+  }
+  .page-title {
+    font-size: 1.35rem;
+  }
+  .sim-svg {
+    height: 290px;
+  }
+  .bit-cell {
+    width: 20px;
+    height: 24px;
+    font-size: 0.72rem;
+  }
+}
