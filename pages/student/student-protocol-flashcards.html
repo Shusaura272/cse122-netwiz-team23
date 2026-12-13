@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thẻ Giao thức & Đố nhanh — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🃏 Thẻ Giao thức & Trắc nghiệm nhanh Cổng mạng</h1>
+          <p class="page-subtitle">Lật thẻ 3D ghi nhớ nhanh số cổng (HTTP 80, HTTPS 443, DNS 53, SSH 22...) và thử sức với minigame đố nhanh.</p>
+        </div>
+        <div class="page-actions">
+          <select id="fcTransportFilter" class="form-select" style="width:auto;">
+            <option value="ALL">Tất cả tầng Giao vận</option>
+            <option value="TCP">Chỉ TCP</option>
+            <option value="UDP">Chỉ UDP</option>
+            <option value="IP">Chỉ IP (L3)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <!-- 3D Flashcard -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🎴 Flashcard Giao thức (Bấm để lật)</h2>
+            <span class="badge badge-primary" id="fcCounter">Thẻ 1 / 8</span>
+          </div>
+          <div class="flashcard-scene" id="flashcardScene">
+            <div class="flashcard" id="flashcardInner">
+              <div class="flashcard-face" id="flashcardFront"></div>
+              <div class="flashcard-face flashcard-back" id="flashcardBack"></div>
+            </div>
+          </div>
+          <div class="flex justify-between items-center mt-3">
+            <button class="btn btn-secondary btn-sm" id="fcPrevBtn">⏮ Thẻ trước</button>
+            <span class="text-sm text-muted">Bấm vào thẻ để xem đáp án</span>
+            <button class="btn btn-primary btn-sm" id="fcNextBtn">Thẻ tiếp theo ⏭</button>
+          </div>
+        </div>
+
+        <!-- Quick Quiz -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">⚡ Minigame Đố nhanh Số cổng</h2>
+            <button class="btn btn-primary btn-sm" id="startQuizBtn">🎮 Bắt đầu 5 câu</button>
+          </div>
+          <div id="quizBox">
+            <div class="state-box">
+              <div class="state-ico">🎯</div>
+              <p>Kiểm tra trí nhớ về các số cổng giao thức phổ biến trước khi thi!</p>
+              <p class="text-sm text-muted">Bấm nút <strong>Bắt đầu 5 câu</strong> ở góc trên để chơi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 Bảng tra cứu nhanh Giao thức & Cổng (TCP/IP)</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Giao thức</th><th>Số cổng (Port)</th><th>Giao vận</th><th>Tầng</th><th>Công dụng chính</th></tr>
+            </thead>
+            <tbody id="protocolRefBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/flashcards.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "student" });
+    NetWizFlashcards.initFlashcardsPage();
+  </script>
+</body>
+</html>
