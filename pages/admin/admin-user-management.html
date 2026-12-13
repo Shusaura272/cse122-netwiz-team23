@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý Người dùng — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">👥 Quản lý Tài khoản & Phân quyền</h1>
+          <p class="page-subtitle">Tạo, chỉnh sửa, phân quyền (Sinh viên / Giảng viên / Admin) và vô hiệu hóa tài khoản (C/R/U/D).</p>
+        </div>
+      </div>
+
+      <section class="card mb-4">
+        <h2 class="card-title mb-3">➕ Thêm / Chỉnh sửa tài khoản</h2>
+        <form id="userForm">
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="uName">Họ và tên *</label>
+              <input id="uName" class="form-control" placeholder="VD: Nguyễn Văn B" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uEmail">Email *</label>
+              <input id="uEmail" type="email" class="form-control" placeholder="ten@netwiz.edu.vn" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uRole">Vai trò</label>
+              <select id="uRole" class="form-select">
+                <option value="student">Sinh viên</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="uCode">Mã SV / Mã GV</label>
+              <input id="uCode" class="form-control mono" placeholder="VD: SV2024005" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="uClass">Lớp / Đơn vị</label>
+              <input id="uClass" class="form-control" placeholder="VD: CSE122-K66" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="uSubmitBtn">➕ Thêm người dùng</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📋 Danh sách Người dùng</h2>
+          <div class="flex gap-2 flex-wrap">
+            <input id="userSearch" class="form-control" style="width:220px;" placeholder="Tìm theo tên hoặc email..." />
+            <select id="userRoleFilter" class="form-select" style="width:auto;">
+              <option value="ALL">Tất cả vai trò</option>
+              <option value="student">Sinh viên</option>
+              <option value="teacher">Giảng viên</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Họ tên & Mã</th><th>Email</th><th>Vai trò</th><th>Lớp / Đơn vị</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/admin-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "admin" });
+    NetWizAdmin.initAdminUsers();
+  </script>
+</body>
+</html>

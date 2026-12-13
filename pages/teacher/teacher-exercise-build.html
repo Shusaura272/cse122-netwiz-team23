@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây dựng Bài tập — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📝 Xây dựng & Quản lý Bài tập</h1>
+          <p class="page-subtitle">Tạo, chỉnh sửa hoặc vô hiệu hóa bài tập chia subnet IP, số hiệu cổng giao thức và phân tích luồng gói tin (C/R/U/D — Vô hiệu hóa).</p>
+        </div>
+      </div>
+
+      <section class="card mb-4">
+        <h2 class="card-title mb-3">➕ Soạn bài tập mới / Chỉnh sửa</h2>
+        <form id="exBuildForm">
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="exTitle">Tiêu đề bài tập *</label>
+              <input id="exTitle" class="form-control" placeholder="VD: Chia subnet 192.168.20.100/27" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exType">Loại bài tập</label>
+              <select id="exType" class="form-select">
+                <option value="subnet">Chia Subnet / IP</option>
+                <option value="protocol">Cổng & Giao thức</option>
+                <option value="packet-flow">Luồng gói tin TCP/IP</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="exDifficulty">Độ khó</label>
+                <select id="exDifficulty" class="form-select">
+                  <option value="Cơ bản">Cơ bản</option>
+                  <option value="Trung bình">Trung bình</option>
+                  <option value="Nâng cao">Nâng cao</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="exPoints">Thang điểm</label>
+                <input id="exPoints" type="number" class="form-control" value="10" min="1" max="20" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="exSample">Đầu vào mẫu (IP/CIDR hoặc giao thức)</label>
+            <input id="exSample" class="form-control mono" placeholder="VD: 192.168.20.100/27" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="exPrompt">Nội dung yêu cầu đề bài *</label>
+            <textarea id="exPrompt" class="form-textarea" rows="2" placeholder="Nhập yêu cầu chi tiết cho sinh viên..." required></textarea>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="exExpNet">Đáp án chuẩn 1 (Network)</label>
+              <input id="exExpNet" class="form-control mono" placeholder="VD: 192.168.20.96" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exExpBcast">Đáp án chuẩn 2 (Broadcast)</label>
+              <input id="exExpBcast" class="form-control mono" placeholder="VD: 192.168.20.127" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exExpHosts">Đáp án chuẩn 3 (Số Host)</label>
+              <input id="exExpHosts" class="form-control mono" placeholder="VD: 30" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="exSubmitBtn">➕ Tạo bài tập mới</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 Danh sách Bài tập hiện có</h2>
+          <div class="flex gap-2 flex-wrap">
+            <input id="exSearchInput" class="form-control" style="width:220px;" placeholder="Tìm theo tên bài tập..." />
+            <select id="exTypeFilter" class="form-select" style="width:auto;">
+              <option value="ALL">Tất cả loại</option>
+              <option value="subnet">Subnet</option>
+              <option value="protocol">Giao thức</option>
+              <option value="packet-flow">Luồng gói tin</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Tiêu đề & Đầu vào</th><th>Loại</th><th>Độ khó</th><th>Điểm</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="exListBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/teacher-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "teacher" });
+    NetWizTeacher.initTeacherExerciseBuild();
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Giảng viên — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🎓 Bảng điều khiển Giảng viên</h1>
+          <p class="page-subtitle">Tổng quan lớp học CSE122-K66, học liệu tô pô mẫu, bài tập subnet và các bài nộp chờ chấm.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-primary" href="teacher-exercise-build.html">➕ Tạo bài tập</a>
+          <a class="btn btn-secondary" href="teacher-topology-builder.html">🛠️ Xây tô pô mẫu</a>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card"><span class="stat-label">Sinh viên trong lớp</span><span class="stat-value" id="tKpiStudents">—</span><span class="stat-meta">CSE122-K66</span></div>
+        <div class="stat-card"><span class="stat-label">Bài tập đang mở</span><span class="stat-value" id="tKpiExercises" style="color:var(--primary)">—</span><span class="stat-meta">Subnet, Cổng, Gói tin</span></div>
+        <div class="stat-card"><span class="stat-label">Bài nộp chờ chấm</span><span class="stat-value" id="tKpiPending" style="color:var(--warning)">—</span><span class="stat-meta">Cần duyệt & nhận xét</span></div>
+        <div class="stat-card"><span class="stat-label">Tô pô học liệu mẫu</span><span class="stat-value" id="tKpiTopos" style="color:var(--success)">—</span><span class="stat-meta">Dùng cho thực hành</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⏳ Bài nộp mới nhất đang chờ chấm</h2>
+          <a class="btn btn-sm btn-outline" href="teacher-grading.html">Xem tất cả bài nộp</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Sinh viên</th><th>Bài tập</th><th>Đáp án đã nộp</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="tPendingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/teacher-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "teacher" });
+    NetWizTeacher.initTeacherDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem Mô phỏng Mẫu — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📦 Xem trước Mô phỏng Luồng Gói Tin TCP/IP</h1>
+          <p class="page-subtitle">Trải nghiệm trực tiếp cách một gói tin HTTP/DNS/ICMP đi từ máy khách qua Switch và Router tới máy chủ đích — không cần đăng nhập.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-primary" href="../shared/login.html">🔑 Đăng nhập Sinh viên</a>
+          <a class="btn btn-secondary" href="visitor-topic-feedback.html">💬 Góp ý chủ đề</a>
+        </div>
+      </div>
+
+      <div id="visitorPacketMount"></div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/packet-sim.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "visitor" });
+    NetWizPacketSim.initPacketSimulator("visitorPacketMount", { initialProtocol: "HTTP", showAI: false });
+  </script>
+</body>
+</html>

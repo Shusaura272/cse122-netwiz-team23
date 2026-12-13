@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân tích Năng lực Lớp — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">📈 Phân tích Năng lực Lớp học</h1>
+          <p class="page-subtitle">Báo cáo mức độ hoàn thành theo từng chuyên đề Mạng máy tính: Phân tầng TCP/IP, Chia Subnet, Giao thức & Tô pô.</p>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card"><span class="stat-label">Tỷ lệ Đạt</span><span class="stat-value" id="anPassRate" style="color:var(--success)">—</span><span class="stat-meta">Trên tổng bài nộp</span></div>
+        <div class="stat-card"><span class="stat-label">Bài Đạt (Passed)</span><span class="stat-value" id="anPassed">—</span><span class="stat-meta">Hoàn thành yêu cầu</span></div>
+        <div class="stat-card"><span class="stat-label">Chưa đạt (Failed)</span><span class="stat-value" id="anFailed" style="color:var(--danger)">—</span><span class="stat-meta">Cần ôn tập lại</span></div>
+        <div class="stat-card"><span class="stat-label">Đang chờ chấm</span><span class="stat-value" id="anPending" style="color:var(--warning)">—</span><span class="stat-meta">Chưa có điểm</span></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title mb-3">📊 Mức độ nắm vững theo Chuyên đề</h2>
+          <div class="bar-chart" id="skillChart"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title mb-3">👥 Tổng hợp Kết quả Sinh viên</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Họ tên</th><th>Mã SV</th><th>Đã nộp</th><th>Điểm TB</th><th>Trạng thái</th></tr>
+              </thead>
+              <tbody id="studentRankBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/teacher-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "teacher" });
+    NetWizTeacher.initTeacherAnalysis();
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Luồng Gói Tin — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">🚀 Mô phỏng Luồng Gói Tin (Step-by-Step)</h1>
+          <p class="page-subtitle">Bấm <strong>Bước tiếp theo</strong> hoặc <strong>Tự động chạy</strong> để quan sát gói tin đóng gói (Encapsulation), đi qua Switch/Router và mở gói (Decapsulation) qua từng tầng TCP/IP.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-secondary" href="student-topology-editor.html">🕸️ Mở Topology Editor</a>
+          <a class="btn btn-outline" href="student-network-calculation.html">🧮 Luyện chia Subnet</a>
+        </div>
+      </div>
+
+      <div id="packetSimMount"></div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/packet-sim.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "student" });
+    NetWizPacketSim.initPacketSimulator("packetSimMount", { initialProtocol: "HTTP", showAI: true });
+  </script>
+</body>
+</html>

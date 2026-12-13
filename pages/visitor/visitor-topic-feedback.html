@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góp ý Chủ đề — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">💬 Góp ý Chủ đề Giao thức & Tô pô</h1>
+          <p class="page-subtitle">Đề xuất thêm kịch bản mô phỏng gói tin, sơ đồ tô pô mẫu hoặc bài tập subnet cần bổ sung vào hệ thống NetWiz.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title mb-3">✉️ Gửi đề xuất mới</h2>
+          <form id="feedbackForm">
+            <div class="form-group">
+              <label class="form-label" for="fbName">Họ và tên *</label>
+              <input id="fbName" class="form-control" placeholder="VD: Nguyễn Văn A" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fbEmail">Email liên hệ</label>
+              <input id="fbEmail" type="email" class="form-control" placeholder="email@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fbCategory">Danh mục</label>
+              <select id="fbCategory" class="form-select">
+                <option value="Giao thức">Giao thức & Luồng gói tin</option>
+                <option value="Tô pô mạng">Tô pô mạng LAN/WAN</option>
+                <option value="Tính toán Subnet">Tính toán Subnet / IPv4</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fbTopic">Chủ đề đề xuất *</label>
+              <input id="fbTopic" class="form-control" placeholder="VD: Mô phỏng quá trình ARP tìm địa chỉ MAC" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fbDetail">Mô tả chi tiết *</label>
+              <textarea id="fbDetail" class="form-textarea" rows="3" placeholder="Nêu rõ tình huống bạn muốn hệ thống mô phỏng..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">📤 Gửi góp ý</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="card-title">📋 Các đề xuất từ cộng đồng</h2>
+            <select id="feedbackFilter" class="form-select" style="width:auto;">
+              <option value="ALL">Tất cả danh mục</option>
+              <option value="Giao thức">Giao thức</option>
+              <option value="Tô pô mạng">Tô pô mạng</option>
+              <option value="Tính toán Subnet">Tính toán Subnet</option>
+            </select>
+          </div>
+          <div id="feedbackList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/visitor-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "visitor" });
+    NetWizVisitor.initVisitorFeedback();
+  </script>
+</body>
+</html>
