@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm bài & Phản hồi — NetWiz</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">✅ Chấm bài & Nhận xét Sinh viên</h1>
+          <p class="page-subtitle">Duyệt bài nộp subnet, giao thức và mô tả luồng gói tin; cập nhật điểm số và trạng thái Đang chờ / Đạt / Chưa đạt.</p>
+        </div>
+        <div class="page-actions">
+          <select id="gradeStatusFilter" class="form-select" style="width:auto;">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="pending">Đang chờ chấm</option>
+            <option value="passed">Đạt (Passed)</option>
+            <option value="failed">Chưa đạt (Failed)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="gradingList"></div>
+    </main>
+  </div>
+
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/teacher-pages.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "teacher" });
+    NetWizTeacher.initTeacherGrading();
+  </script>
+</body>
+</html>
