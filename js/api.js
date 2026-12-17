@@ -1,18 +1,13 @@
-/* ==========================================================================
-   NetWiz — Unified Mock API Client (JSON Server + LocalStorage Fallback)
-   ========================================================================== */
 (function () {
   const STORAGE_KEY = "netwiz_db_v1";
   const API_BASE = "http://localhost:3000";
-  let useRemote = null; // null = unchecked, true = JSON Server online, false = LocalStorage
+  let useRemote = null;
 
   function loadLocalDb() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw);
-    } catch (e) {
-      console.warn("LocalStorage read error:", e);
-    }
+    } catch {}
     const seed = JSON.parse(JSON.stringify(window.NETWIZ_SEED || {}));
     saveLocalDb(seed);
     return seed;
@@ -21,9 +16,7 @@
   function saveLocalDb(db) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    } catch (e) {
-      console.warn("LocalStorage write error:", e);
-    }
+    } catch {}
   }
 
   async function detectBackend() {
@@ -34,7 +27,7 @@
     }
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 500);
+      const timer = setTimeout(() => ctrl.abort(), 450);
       const res = await fetch(`${API_BASE}/users?_limit=1`, { signal: ctrl.signal });
       clearTimeout(timer);
       useRemote = res.ok;
@@ -100,7 +93,7 @@
     const db = loadLocalDb();
     const list = db[entity] || [];
     const idx = list.findIndex((item) => String(item.id) === String(id));
-    if (idx === -1) throw new Error(`Không tìm thấy bản ghi #${id} trong ${entity}`);
+    if (idx === -1) throw new Error(`Không tìm thấy bản ghi #${id}`);
     list[idx] = { ...list[idx], ...patch, updatedAt: now };
     saveLocalDb(db);
     return list[idx];

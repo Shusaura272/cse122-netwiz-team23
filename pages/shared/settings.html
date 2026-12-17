@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cài đặt — NetWiz</title>
+  <title>Cài đặt Giao diện — NetWiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
 </head>
@@ -14,27 +17,25 @@
     <main class="main-content">
       <div class="page-header">
         <div>
-          <h1 class="page-title">🔧 Cài đặt Hệ thống & Giao diện</h1>
-          <p class="page-subtitle">Tùy chỉnh chế độ sáng/tối và quản lý dữ liệu mô phỏng LocalStorage.</p>
+          <h1 class="page-title">Cài đặt Không gian Phòng Lab & Dữ liệu</h1>
+          <p class="page-subtitle">Tùy chỉnh 4 chủ đề giao diện, bật/tắt hiệu ứng hạt tín hiệu mạng nền và quản lý dữ liệu mô phỏng LocalStorage.</p>
         </div>
       </div>
-      <div class="card" style="max-width:620px;">
-        <h2 class="card-title mb-3">🎨 Giao diện & Dữ liệu</h2>
-        <div class="flex justify-between items-center mb-3" style="padding:12px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <strong>Chế độ Sáng / Tối (Dark Mode)</strong>
-            <div class="text-sm text-muted">Tối ưu hiển thị khi học ban đêm</div>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="setThemeBtn">Đổi giao diện</button>
-        </div>
-        <div class="flex justify-between items-center" style="padding:12px 0;">
+
+      <section class="net-world-shell mb-4">
+        <div class="card-header"><h2 class="card-title">Chọn Không gian Phòng Lab</h2></div>
+        <div id="settingsThemePicker"></div>
+      </section>
+
+      <section class="card" style="max-width:680px;">
+        <div class="flex justify-between items-center flex-wrap gap-2">
           <div>
             <strong>Khôi phục dữ liệu mẫu (db.json seed)</strong>
-            <div class="text-sm text-muted">Đưa bài nộp, tô pô và người dùng về trạng thái ban đầu</div>
+            <div class="text-sm text-muted">Đưa bài nộp, tô pô và danh sách người dùng về trạng thái ban đầu.</div>
           </div>
-          <button class="btn btn-danger btn-sm" id="setResetBtn">Khôi phục</button>
+          <button type="button" class="btn btn-danger btn-sm" id="setResetBtn">Khôi phục</button>
         </div>
-      </div>
+      </section>
     </main>
   </div>
   <script src="../../js/seed-data.js"></script>
@@ -43,7 +44,7 @@
   <script>
     const u = NetWizUI.getCurrentUser();
     NetWizUI.renderHeaderAndSidebar({ activeRole: u.role });
-    document.getElementById("setThemeBtn").addEventListener("click", () => document.getElementById("themeToggleBtn").click());
+    NetWizUI.renderThemePicker("settingsThemePicker");
     document.getElementById("setResetBtn").addEventListener("click", () => {
       NetWizAPI.resetDemoData();
       NetWizUI.toast("Đã khôi phục dữ liệu mẫu!", "success");

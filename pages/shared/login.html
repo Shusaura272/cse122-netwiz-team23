@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Đăng nhập — NetWiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
 </head>
@@ -11,38 +14,37 @@
   <header class="topbar" id="appTopbar"></header>
   <main class="auth-wrapper">
     <div class="card auth-card">
-      <div class="text-center mb-3">
-        <h1 class="page-title" style="font-size:1.45rem;">🔑 Đăng nhập NetWiz</h1>
-        <p class="text-sm text-muted">Chọn đăng nhập bằng tài khoản demo hoặc nhập email/mật khẩu.</p>
+      <div class="mb-3">
+        <span class="badge badge-primary mb-2">NetWiz Auth · CSE122</span>
+        <h1 class="page-title" style="font-size:1.5rem;">Đăng nhập hệ thống</h1>
+        <p class="text-sm text-muted">Nhập tài khoản của bạn hoặc dùng 3 nút đăng nhập nhanh bên dưới.</p>
       </div>
-      <form id="loginForm">
+      <form id="loginForm" novalidate>
         <div class="form-group">
-          <label class="form-label" for="loginEmail">Email *</label>
+          <label class="form-label" for="loginEmail">Email</label>
           <input id="loginEmail" type="email" class="form-control" value="phuong.vm@netwiz.edu.vn" required />
         </div>
         <div class="form-group">
-          <label class="form-label" for="loginPass">Mật khẩu *</label>
+          <label class="form-label" for="loginPass">Mật khẩu</label>
           <input id="loginPass" type="password" class="form-control" value="123456" required />
+          <div id="loginErrorMsg" class="form-error-msg" style="display:none;"></div>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập</button>
       </form>
-
       <div class="mt-3">
-        <div class="text-sm text-muted mb-2">Hoặc đăng nhập nhanh theo vai trò:</div>
+        <div class="text-sm text-muted mb-2">Đăng nhập nhanh 1 chạm:</div>
         <div class="grid-3">
-          <button class="btn btn-secondary btn-sm" data-quick-role="student">Sinh viên</button>
-          <button class="btn btn-secondary btn-sm" data-quick-role="teacher">Giảng viên</button>
-          <button class="btn btn-secondary btn-sm" data-quick-role="admin">Admin</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-quick-role="student">Sinh viên</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-quick-role="teacher">Giảng viên</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-quick-role="admin">Quản trị viên</button>
         </div>
       </div>
-
       <div class="flex justify-between mt-4 text-sm">
         <a href="register.html">Đăng ký tài khoản</a>
         <a href="forgot-password.html">Quên mật khẩu?</a>
       </div>
     </div>
   </main>
-
   <script src="../../js/seed-data.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
@@ -53,23 +55,27 @@
       teacher: "../teacher/teacher-dashboard.html",
       admin: "../admin/admin-dashboard.html"
     };
+    const errEl = document.getElementById("loginErrorMsg");
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      errEl.style.display = "none";
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const pass = document.getElementById("loginPass").value;
       const users = await NetWizAPI.getAll("users");
       const found = users.find((u) => u.email.toLowerCase() === email && u.password === pass);
       if (!found) {
-        NetWizUI.toast("Sai email hoặc mật khẩu! (Mật khẩu demo: 123456)", "danger");
+        errEl.textContent = "Không có tài khoản như vậy";
+        errEl.style.display = "block";
         return;
       }
       if (found.status === "disabled") {
-        NetWizUI.toast("Tài khoản này đang bị vô hiệu hóa!", "danger");
+        errEl.textContent = "Tài khoản này đang bị vô hiệu hóa.";
+        errEl.style.display = "block";
         return;
       }
       NetWizUI.setCurrentUser(found);
       NetWizUI.toast(`Đăng nhập thành công: ${found.name}`, "success");
-      setTimeout(() => (location.href = targets[found.role] || "../../index.html"), 450);
+      setTimeout(() => (location.href = targets[found.role] || "../../index.html"), 350);
     });
     document.querySelectorAll("[data-quick-role]").forEach((btn) => {
       btn.addEventListener("click", () => {

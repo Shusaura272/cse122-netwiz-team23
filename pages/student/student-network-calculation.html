@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tính toán Subnet & Bài tập — NetWiz</title>
+  <title>Tính toán Subnet 32-bit — NetWiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
 </head>
@@ -14,40 +17,42 @@
     <main class="main-content">
       <div class="page-header">
         <div>
-          <h1 class="page-title">🧮 Bài tập Tính toán Subnet, IP & Cổng</h1>
-          <p class="page-subtitle">Nhập địa chỉ IP/CIDR để xem minh họa 32-bit nhị phân, cách tính Network/Broadcast/Host từng bước và nộp bài trực tuyến.</p>
+          <h1 class="page-title">Bảng tính Subnet 32-bit & Bài tập</h1>
+          <p class="page-subtitle">Kéo thanh CIDR hoặc nhập địa chỉ IPv4 để xem 32 bit nhị phân phân màu Network/Host tức thì, giải thích từng bước và nộp bài trực tuyến.</p>
         </div>
         <div class="page-actions">
-          <a class="btn btn-secondary" href="student-protocol-flashcards.html">🃏 Ôn thẻ Giao thức</a>
+          <a class="btn btn-secondary" href="student-protocol-flashcards.html">Ôn thẻ Giao thức</a>
         </div>
       </div>
 
-      <!-- Interactive Subnet Calculator -->
-      <section class="card mb-4">
+      <section class="net-world-shell mb-4">
         <div class="card-header">
-          <h2 class="card-title">⚡ Bảng tính Subnet tương tác + Minh họa 32-bit</h2>
-          <span class="badge badge-primary">Tự động giải thích công thức</span>
+          <h2 class="card-title">Bộ tính Subnet tương tác</h2>
+          <span class="badge badge-primary">Cập nhật theo thời gian thực</span>
         </div>
         <div class="toolbar">
           <div style="flex:1;min-width:200px;">
             <label class="form-label" for="calcIpInput">Địa chỉ IPv4</label>
-            <input id="calcIpInput" class="form-control mono" value="192.168.10.45" placeholder="VD: 192.168.10.45" />
+            <input id="calcIpInput" class="form-control mono" value="192.168.10.45" />
           </div>
-          <div style="width:150px;">
-            <label class="form-label" for="calcCidrInput">Tiền tố CIDR (/0 – /32)</label>
+          <div style="width:140px;">
+            <label class="form-label" for="calcCidrInput">Tiền tố CIDR</label>
             <input id="calcCidrInput" type="number" min="0" max="32" class="form-control mono" value="26" />
           </div>
+          <div style="flex:1;min-width:200px;">
+            <label class="form-label" for="calcCidrSlider">Thanh kéo nhanh (/8 đến /30)</label>
+            <input id="calcCidrSlider" type="range" min="8" max="30" value="26" class="cidr-slider" />
+          </div>
           <div style="align-self:flex-end;">
-            <button class="btn btn-primary" id="calcRunBtn">Tính toán & Minh họa Bit</button>
+            <button type="button" class="btn btn-primary" id="calcRunBtn">Tính toán</button>
           </div>
         </div>
         <div id="calcResultArea"></div>
       </section>
 
-      <!-- Exercise Submission Form -->
       <section class="card mb-4">
         <div class="card-header">
-          <h2 class="card-title">📝 Làm bài tập & Nộp bài</h2>
+          <h2 class="card-title">Làm bài tập & Nộp bài</h2>
           <span class="badge badge-warning">C/R/U — Gửi giảng viên chấm</span>
         </div>
         <div class="form-group">
@@ -55,47 +60,40 @@
           <select id="exerciseSelect" class="form-select"></select>
         </div>
         <div id="exercisePromptBox"></div>
-
         <form id="exerciseSubmitForm">
           <div class="grid-3">
             <div class="form-group">
-              <label class="form-label" for="ansNetwork">Đáp án Network / Kết quả 1 *</label>
-              <input id="ansNetwork" class="form-control mono" placeholder="VD: 192.168.10.0" required />
+              <label class="form-label" for="ansNetwork">Đáp án Network / KQ 1</label>
+              <input id="ansNetwork" class="form-control mono" placeholder="192.168.10.0" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="ansBroadcast">Đáp án Broadcast / Kết quả 2 *</label>
-              <input id="ansBroadcast" class="form-control mono" placeholder="VD: 192.168.10.63" required />
+              <label class="form-label" for="ansBroadcast">Đáp án Broadcast / KQ 2</label>
+              <input id="ansBroadcast" class="form-control mono" placeholder="192.168.10.63" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="ansHosts">Số Host hợp lệ / Kết quả 3 *</label>
-              <input id="ansHosts" class="form-control mono" placeholder="VD: 62" required />
+              <label class="form-label" for="ansHosts">Số Host hợp lệ / KQ 3</label>
+              <input id="ansHosts" class="form-control mono" placeholder="62" required />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="ansNotes">Trình bày cách làm (giải thích ngắn)</label>
+            <label class="form-label" for="ansNotes">Trình bày cách làm</label>
             <textarea id="ansNotes" class="form-textarea" rows="2" placeholder="Ghi lại cách bạn tính bước nhảy, số bit host..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">📤 Nộp bài tập</button>
+          <button type="submit" class="btn btn-primary">Nộp bài tập</button>
         </form>
       </section>
 
-      <!-- Submission History -->
       <section class="card">
-        <div class="card-header">
-          <h2 class="card-title">📋 Lịch sử bài nộp của tôi</h2>
-        </div>
+        <div class="card-header"><h2 class="card-title">Lịch sử bài nộp của tôi</h2></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead>
-              <tr><th>Bài tập</th><th>Network / KQ1</th><th>Broadcast / KQ2</th><th>Hosts / KQ3</th><th>Trạng thái & Điểm</th><th>Nhận xét GV</th></tr>
-            </thead>
+            <thead><tr><th>Bài tập</th><th>Network / KQ1</th><th>Broadcast / KQ2</th><th>Hosts / KQ3</th><th>Trạng thái & Điểm</th><th>Nhận xét GV</th></tr></thead>
             <tbody id="submissionHistoryBody"></tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
-
   <script src="../../js/seed-data.js"></script>
   <script src="../../js/api.js"></script>
   <script src="../../js/main.js"></script>
