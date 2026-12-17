@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài giảng Lý thuyết 5 Chương — NetWiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header class="topbar" id="appTopbar"></header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Bài giảng Lý thuyết — 5 Chương Mạng máy tính</h1>
+          <p class="page-subtitle">Học lý thuyết trọng tâm qua ẩn dụ trực quan, bảng so sánh chuẩn giáo trình và bấm Thực hành ngay để mở phòng Lab tương ứng.</p>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-primary" href="student-packet-sim.html">Mở Phòng Lab Gói tin</a>
+        </div>
+      </div>
+
+      <div class="net-world-shell">
+        <div class="lesson-layout">
+          <div>
+            <div class="card mb-3">
+              <div class="flex justify-between items-center mb-2">
+                <strong class="text-sm">Tiến độ lý thuyết</strong>
+                <span class="badge badge-primary" id="lessonProgressPct">1 / 5 chương</span>
+              </div>
+              <div class="progress"><div class="progress-bar" id="lessonProgressBar" style="width:20%"></div></div>
+            </div>
+            <div id="lessonChapterList"></div>
+          </div>
+          <div id="lessonContentArea"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../../js/seed-data.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/modules/lessons.js"></script>
+  <script>
+    NetWizUI.renderHeaderAndSidebar({ activeRole: "student" });
+    NetWizLessons.initLessonsPage();
+  </script>
+</body>
+</html>

@@ -21,7 +21,7 @@
         <p>NetWiz biến các kiến thức ẩn của TCP/IP thành không gian trực quan: quan sát gói tin đóng gói 14 bước trên sân khấu 3D, kéo thả sơ đồ Switch/Router và chia Subnet 32-bit tức thì.</p>
         <div class="flex flex-wrap gap-2">
           <a class="btn btn-primary btn-lg" href="pages/student/student-packet-sim.html">Mở Phòng Lab Gói tin 3D</a>
-          <a class="btn btn-secondary btn-lg" href="pages/visitor/visitor-packet-preview.html">Xem bản mẫu cho Khách</a>
+          <a class="btn btn-secondary btn-lg" href="pages/student/student-lessons.html">Học lý thuyết 5 chương</a>
         </div>
       </div>
 
@@ -116,11 +116,14 @@
     (async () => {
       const chapters = (await NetWizAPI.getAll("chapters")).filter((c) => c.status === "active");
       document.getElementById("homeChaptersList").innerHTML = chapters.map((c) => `
-        <div class="card">
-          <span class="badge badge-primary mb-2">Chương ${c.order}</span>
+        <a class="card card-interactive" href="pages/student/student-lessons.html?chapter=${c.order}" style="display:block;color:inherit;">
+          <div class="flex justify-between items-center mb-2">
+            <span class="badge badge-primary">Chương ${c.order}</span>
+            <span class="text-sm fw-bold" style="color:var(--primary)">Học ngay -&gt;</span>
+          </div>
           <h4 style="margin:4px 0 6px;">${NetWizUI.escapeHtml(c.title)}</h4>
           <p class="text-sm text-muted" style="margin:0;">${NetWizUI.escapeHtml(c.summary)}</p>
-        </div>
+        </a>
       `).join("");
     })();
   </script>

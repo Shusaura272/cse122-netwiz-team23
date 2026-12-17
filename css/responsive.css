@@ -2,7 +2,7 @@
   .grid-4, .theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .thm-split {
+  .thm-split, .lesson-layout {
     grid-template-columns: 1fr;
   }
   .topo-workspace {
