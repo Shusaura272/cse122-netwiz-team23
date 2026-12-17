@@ -100,43 +100,38 @@
 
     root.innerHTML = `
       <div class="net-world-shell">
-        <div class="toolbar justify-between mb-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="simProtoSelect" class="form-select" style="width:auto;min-width:195px;">
-              <option value="HTTP">HTTP GET (TCP :80)</option>
-              <option value="HTTPS">HTTPS TLS (TCP :443)</option>
-              <option value="DNS">DNS Query (UDP :53)</option>
-              <option value="ICMP">ICMP Ping (L3)</option>
-            </select>
-            <div class="flex gap-2">
-              <button type="button" class="btn btn-secondary btn-sm speed-btn" data-speed="0.5">0.5x</button>
-              <button type="button" class="btn btn-primary btn-sm speed-btn" data-speed="1">1x</button>
-              <button type="button" class="btn btn-secondary btn-sm speed-btn" data-speed="2">2x</button>
+        <div class="lab-stage-dark" id="labStageFrame" data-proto="${protocol}">
+          <div class="lab-window-bar">
+            <div class="lab-ctrl-group">
+              <select id="simProtoSelect" class="lab-select" aria-label="Chọn kịch bản giao thức">
+                <option value="HTTP">HTTP GET (TCP :80)</option>
+                <option value="HTTPS">HTTPS TLS (TCP :443)</option>
+                <option value="DNS">DNS Query (UDP :53)</option>
+                <option value="ICMP">ICMP Ping (L3)</option>
+              </select>
+              <button type="button" class="lab-btn speed-btn" data-speed="0.5">0.5x</button>
+              <button type="button" class="lab-btn is-primary speed-btn" data-speed="1">1x</button>
+              <button type="button" class="lab-btn speed-btn" data-speed="2">2x</button>
+            </div>
+            <div class="lab-ctrl-group">
+              <span class="lab-step-pill" id="simStepBadge">1 / 14</span>
+              <button type="button" class="lab-btn" id="simPrevBtn">${I("prev", "svg-ico-sm")} Trước</button>
+              <button type="button" class="lab-btn is-primary" id="simPlayBtn">${I("play", "svg-ico-sm")} Phát</button>
+              <button type="button" class="lab-btn" id="simNextBtn">Tiếp ${I("next", "svg-ico-sm")}</button>
+              <button type="button" class="lab-btn" id="simResetBtn" title="Đặt lại">${I("reset", "svg-ico-sm")}</button>
+              ${options.showAI ? `<button type="button" class="lab-btn" id="simSaveSessionBtn">${I("save", "svg-ico-sm")} Lưu</button>` : ""}
+              <button type="button" class="lab-btn is-primary" id="mode2dBtn">2D</button>
+              <button type="button" class="lab-btn" id="mode3dBtn">3D</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="badge badge-primary" id="simStepBadge">Bước 1 / 14</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="simPrevBtn">${I("prev", "svg-ico-sm")} Trước</button>
-            <button type="button" class="btn btn-primary btn-sm" id="simPlayBtn">${I("play", "svg-ico-sm")} Phát tự động</button>
-            <button type="button" class="btn btn-primary btn-sm" id="simNextBtn">Bước tiếp ${I("next", "svg-ico-sm")}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="simResetBtn" title="Đặt lại">${I("reset", "svg-ico-sm")}</button>
-            ${options.showAI ? `<button type="button" class="btn btn-outline btn-sm" id="simSaveSessionBtn">${I("save", "svg-ico-sm")} Lưu phiên</button>` : ""}
-          </div>
-        </div>
 
-        <div class="sim-stage-wrap">
-          <div id="sim3dMount" class="sim-stage-canvas"></div>
-          <div id="sim3dLabels" class="sim-3d-labels"></div>
-          <div class="sim-hud-top">
-            <div class="flex gap-2 items-center flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm" id="mode2dBtn">Sơ đồ 2D SVG</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="mode3dBtn">Mở góc nhìn 3D</button>
-              <span class="badge badge-neutral" id="simModeHint">Bấm vào từng thiết bị để xem bảng MAC / Routing</span>
-            </div>
-            <div class="flex gap-2" id="simCamControls" style="display:none;">
-              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="front">Chính diện</button>
-              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="router">Soi Router R1</button>
-              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="top">Trên cao</button>
+          <div class="sim-stage-wrap">
+            <div id="sim3dMount" class="sim-stage-canvas"></div>
+            <div id="sim3dLabels" class="sim-3d-labels"></div>
+            <div class="sim-3d-cam-bar" id="simCamControls" style="display:none;">
+              <button type="button" class="lab-btn cam-btn" data-cam="front">Chính diện</button>
+              <button type="button" class="lab-btn cam-btn" data-cam="router">Soi R1</button>
+              <button type="button" class="lab-btn cam-btn" data-cam="top">Trên cao</button>
             </div>
           </div>
         </div>
@@ -184,7 +179,7 @@
           <div>
             <div class="card mb-3">
               <div class="card-header">
-                <h2 class="card-title">${I("book", "svg-ico-sm")} Nhiệm vụ Phòng Lab (TryHackMe Style)</h2>
+                <h2 class="card-title">${I("book", "svg-ico-sm")} Hướng dẫn từng bước</h2>
               </div>
               <div id="thmTaskList"></div>
             </div>
@@ -252,7 +247,6 @@
       const mount = document.getElementById("sim3dMount");
       const labels = document.getElementById("sim3dLabels");
       const camCtrl = document.getElementById("simCamControls");
-      const hint = document.getElementById("simModeHint");
       if (stageCtrl && stageCtrl.dispose) stageCtrl.dispose();
       mount.innerHTML = "";
       labels.innerHTML = "";
@@ -260,17 +254,15 @@
       if (mode === "3d" && window.THREE) {
         renderMode = "3d";
         camCtrl.style.display = "flex";
-        hint.textContent = "Kéo xoay 360° · Bấm thiết bị để soi";
         stageCtrl = initThreeScene("sim3dMount", (devKey) => { inspectedNode = devKey; renderInspector(); });
       } else {
         renderMode = "2d";
         camCtrl.style.display = "none";
-        hint.textContent = "Chế độ SVG siêu mượt · Bấm thiết bị để soi";
         stageCtrl = init2dStage("sim3dMount", (devKey) => { inspectedNode = devKey; renderInspector(); });
       }
-      document.getElementById("mode2dBtn").className = `btn btn-sm ${renderMode === "2d" ? "btn-primary" : "btn-secondary"}`;
-      document.getElementById("mode3dBtn").className = `btn btn-sm ${renderMode === "3d" ? "btn-primary" : "btn-secondary"}`;
-      if (stageCtrl) stageCtrl.setTarget(scenario.steps[stepIndex]);
+      document.getElementById("mode2dBtn").classList.toggle("is-primary", renderMode === "2d");
+      document.getElementById("mode3dBtn").classList.toggle("is-primary", renderMode === "3d");
+      if (stageCtrl) stageCtrl.setTarget(scenario.steps[stepIndex], scenario.cfg);
     }
 
     document.getElementById("mode2dBtn").addEventListener("click", () => mountStage("2d"));
@@ -349,7 +341,7 @@
       inspectedNode = st.node;
       renderInspector();
 
-      document.getElementById("simStepBadge").textContent = `Bước ${st.id} / ${scenario.steps.length}`;
+      document.getElementById("simStepBadge").textContent = `${st.id} / ${scenario.steps.length}`;
       document.getElementById("simStepHeadline").textContent = `Bước ${st.id}: ${st.title}`;
       document.getElementById("simStepDesc").textContent = st.desc;
       document.getElementById("simLayerBadge").textContent = st.layer;
@@ -415,13 +407,13 @@
       document.getElementById("simPrevBtn").disabled = stepIndex === 0;
       document.getElementById("simNextBtn").disabled = stepIndex === scenario.steps.length - 1;
 
-      if (stageCtrl) stageCtrl.setTarget(st);
+      if (stageCtrl) stageCtrl.setTarget(st, scenario.cfg);
     }
 
     function stopPlay() {
       if (timer) { clearInterval(timer); timer = null; }
       const btn = document.getElementById("simPlayBtn");
-      if (btn) btn.innerHTML = `${I("play", "svg-ico-sm")} Phát tự động`;
+      if (btn) btn.innerHTML = `${I("play", "svg-ico-sm")} Phát`;
     }
 
     function togglePlay() {
@@ -469,6 +461,7 @@
     document.getElementById("simProtoSelect").addEventListener("change", (e) => {
       protocol = e.target.value;
       scenario = buildScenario(protocol);
+      document.getElementById("labStageFrame")?.setAttribute("data-proto", protocol);
       stopPlay();
       updateStep(0);
     });
@@ -480,10 +473,7 @@
     root.querySelectorAll(".speed-btn").forEach((b) => {
       b.addEventListener("click", () => {
         speedMult = Number(b.dataset.speed);
-        root.querySelectorAll(".speed-btn").forEach((x) => {
-          x.classList.toggle("btn-primary", x === b);
-          x.classList.toggle("btn-secondary", x !== b);
-        });
+        root.querySelectorAll(".speed-btn").forEach((x) => x.classList.toggle("is-primary", x === b));
         if (timer) { stopPlay(); togglePlay(); }
       });
     });
@@ -546,55 +536,71 @@
     updateStep(0);
   }
 
+  function formatPktTag(st, cfg) {
+    if (st.layer === "L7") return `L7 · ${(cfg?.appProto || "HTTP").split(" ")[0]}`;
+    if (st.layer === "L4") return `L4 · ${cfg?.isICMP ? "ICMP" : (cfg?.transProto || "TCP")}`;
+    if (st.layer === "L3") return "L3 · IPv4";
+    if (st.layer === "L2") return "L2 · ETH";
+    return "L1 · BITS";
+  }
+
   function init2dStage(mountId, onSelectDevice) {
     const mount = document.getElementById(mountId);
     const LAYER_CSS = { L7: "#8b5cf6", L4: "#3b82f6", L3: "#10b981", L2: "#f59e0b", L1: "#ef4444" };
-    const LAYER_Y = { L7: 238, L4: 270, L3: 302, L2: 334, L1: 366 };
+    const LAYER_Y = { L7: 196, L4: 228, L3: 260, L2: 292, L1: 324 };
     const NODES_2D = [
-      { key: "pc", x: 110, label: "PC-01", ip: "192.168.1.10", col: "#3b82f6", layers: ["L7", "L4", "L3", "L2", "L1"] },
-      { key: "sw1", x: 300, label: "SW-1", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
+      { key: "pc", x: 112, label: "PC-01", ip: "192.168.1.10", col: "#3b82f6", layers: ["L7", "L4", "L3", "L2", "L1"] },
+      { key: "sw1", x: 304, label: "SW-1", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
       { key: "r1", x: 500, label: "Router R1", ip: "192.168.1.1 | 10.0.0.1", col: "#10b981", layers: ["L3", "L2", "L1"] },
-      { key: "sw2", x: 700, label: "SW-2", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
-      { key: "srv", x: 890, label: "WEB-SRV", ip: "10.0.0.100", col: "#8b5cf6", layers: ["L7", "L4", "L3", "L2", "L1"] }
+      { key: "sw2", x: 696, label: "SW-2", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
+      { key: "srv", x: 888, label: "WEB-SRV", ip: "10.0.0.100", col: "#8b5cf6", layers: ["L7", "L4", "L3", "L2", "L1"] }
     ];
 
     function devGlyph(key) {
-      if (key === "pc") return '<rect x="-18" y="-16" width="36" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="-10" y1="14" x2="10" y2="14" stroke="currentColor" stroke-width="2.2"/><line x1="0" y1="8" x2="0" y2="14" stroke="currentColor" stroke-width="2.2"/>';
-      if (key === "r1") return '<circle cx="0" cy="-2" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-8 -2h16M0 -10v16" stroke="currentColor" stroke-width="2.2"/>';
-      if (key === "srv") return '<rect x="-14" y="-18" width="28" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="-9" x2="8" y2="-9" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="-1" x2="8" y2="-1" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="7" x2="8" y2="7" stroke="currentColor" stroke-width="2.2"/>';
-      return '<rect x="-20" y="-10" width="40" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="-11" cy="-1" r="2.2" fill="currentColor"/><circle cx="-3" cy="-1" r="2.2" fill="currentColor"/><circle cx="5" cy="-1" r="2.2" fill="currentColor"/><circle cx="13" cy="-1" r="2.2" fill="currentColor"/>';
+      if (key === "pc") return '<rect x="-16" y="-14" width="32" height="21" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><line x1="-9" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2"/><line x1="0" y1="7" x2="0" y2="12" stroke="currentColor" stroke-width="2"/>';
+      if (key === "r1") return '<circle cx="0" cy="-2" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-7 -2h14M0 -9v14" stroke="currentColor" stroke-width="2"/>';
+      if (key === "srv") return '<rect x="-12" y="-15" width="24" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><line x1="-7" y1="-7" x2="7" y2="-7" stroke="currentColor" stroke-width="2"/><line x1="-7" y1="-1" x2="7" y2="-1" stroke="currentColor" stroke-width="2"/><line x1="-7" y1="5" x2="7" y2="5" stroke="currentColor" stroke-width="2"/>';
+      return '<rect x="-18" y="-9" width="36" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="-10" cy="-1" r="1.8" fill="currentColor"/><circle cx="-3" cy="-1" r="1.8" fill="currentColor"/><circle cx="4" cy="-1" r="1.8" fill="currentColor"/><circle cx="11" cy="-1" r="1.8" fill="currentColor"/>';
     }
 
     mount.innerHTML = `
-      <svg class="sim-2d-svg" viewBox="0 0 1000 410" role="img" aria-label="Sơ đồ mô phỏng luồng gói tin 2D">
-        <rect x="24" y="54" width="362" height="330" rx="16" fill="var(--layer-trans-bg)" stroke="var(--primary-border)" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <text x="42" y="76" font-size="11" font-weight="700" font-family="monospace" fill="var(--layer-trans)">LAN 1 · 192.168.1.0/24</text>
-        <rect x="614" y="54" width="362" height="330" rx="16" fill="var(--layer-net-bg)" stroke="var(--success-border)" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <text x="632" y="76" font-size="11" font-weight="700" font-family="monospace" fill="var(--layer-net)">LAN 2 · 10.0.0.0/24</text>
-        <line id="c2d-0" x1="110" y1="366" x2="300" y2="366" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="7 4"/>
-        <line id="c2d-1" x1="300" y1="366" x2="500" y2="366" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="7 4"/>
-        <line id="c2d-2" x1="500" y1="366" x2="700" y2="366" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="7 4"/>
-        <line id="c2d-3" x1="700" y1="366" x2="890" y2="366" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="7 4"/>
-        ${NODES_2D.map((n) => `
+      <svg class="sim-2d-svg" viewBox="0 0 1000 368" role="img" aria-label="Sơ đồ mô phỏng luồng gói tin 2D">
+        <rect x="26" y="18" width="364" height="332" rx="16" fill="rgba(59,130,246,0.06)" stroke="rgba(96,165,250,0.22)" stroke-width="1"/>
+        <text x="44" y="40" font-size="10.5" font-weight="700" font-family="monospace" fill="#60a5fa">LAN 1 · 192.168.1.0/24</text>
+        <rect x="610" y="18" width="364" height="332" rx="16" fill="rgba(16,185,129,0.06)" stroke="rgba(52,211,153,0.22)" stroke-width="1"/>
+        <text x="628" y="40" font-size="10.5" font-weight="700" font-family="monospace" fill="#34d399">LAN 2 · 10.0.0.0/24</text>
+
+        <line id="c2d-0" x1="156" y1="324" x2="260" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <line id="c2d-1" x1="348" y1="324" x2="456" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <line id="c2d-2" x1="544" y1="324" x2="652" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+        <line id="c2d-3" x1="740" y1="324" x2="844" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+
+        <text x="208" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">NIC ↔ Fa0/1</text>
+        <text x="402" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Fa0/24 ↔ Gi0/0</text>
+        <text x="598" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Gi0/1 ↔ Fa0/24</text>
+        <text x="792" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Fa0/10 ↔ NIC</text>
+
+        ${NODES_2D.map((n) => {
+          const topLayerY = LAYER_Y[n.layers[0]] - 12;
+          return `
           <g class="sim-2d-node" data-n2d="${n.key}">
-            <rect id="box2d-${n.key}" x="${n.x - 66}" y="88" width="132" height="112" rx="12" fill="var(--stage-card)" stroke="${n.col}" stroke-width="1.8"/>
-            <g transform="translate(${n.x}, 124)" style="color:${n.col}">${devGlyph(n.key)}</g>
-            <text x="${n.x}" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${n.label}</text>
-            <text x="${n.x}" y="180" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--text-muted)">${n.ip}</text>
-            <line x1="${n.x}" y1="200" x2="${n.x}" y2="366" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="4 4"/>
-            ${["L7", "L4", "L3", "L2", "L1"].map((l) => {
-              const ok = n.layers.includes(l);
-              return `
-                <g opacity="${ok ? "1" : "0.16"}">
-                  <rect id="p2d-${n.key}-${l}" x="${n.x - 42}" y="${LAYER_Y[l] - 12}" width="84" height="24" rx="6" fill="var(--stage-card)" stroke="${LAYER_CSS[l]}" stroke-width="1.3"/>
-                  <text id="t2d-${n.key}-${l}" x="${n.x}" y="${LAYER_Y[l] + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${LAYER_CSS[l]}">${l}</text>
-                </g>`;
-            }).join("")}
-          </g>
-        `).join("")}
-        <g id="pkt2d" class="sim-2d-pkt" style="transform:translate(110px,238px)">
-          <rect id="pkt2dBg" x="-40" y="-17" width="80" height="34" rx="9" fill="#6d28d9" stroke="#ffffff" stroke-width="2.5"/>
-          <text id="pkt2dTxt" x="0" y="4" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#ffffff">L7 DATA</text>
+            <line x1="${n.x}" y1="162" x2="${n.x}" y2="${topLayerY}" stroke="rgba(148,163,184,0.28)" stroke-width="2" stroke-dasharray="3 3"/>
+            <rect id="box2d-${n.key}" x="${n.x - 66}" y="58" width="132" height="104" rx="12" fill="#162032" stroke="rgba(148,163,184,0.22)" stroke-width="1.5"/>
+            <circle cx="${n.x + 52}" cy="72" r="3.2" fill="#10b981"/>
+            <g transform="translate(${n.x}, 92)" style="color:${n.col}">${devGlyph(n.key)}</g>
+            <text x="${n.x}" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f8fafc">${n.label}</text>
+            <text x="${n.x}" y="146" text-anchor="middle" font-size="9.2" font-family="monospace" fill="#94a3b8">${n.ip}</text>
+            ${n.layers.map((l) => `
+              <g>
+                <rect id="p2d-${n.key}-${l}" x="${n.x - 42}" y="${LAYER_Y[l] - 12}" width="84" height="24" rx="6" fill="#111827" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+                <text id="t2d-${n.key}-${l}" x="${n.x}" y="${LAYER_Y[l] + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${LAYER_CSS[l]}">${l}</text>
+              </g>`).join("")}
+          </g>`;
+        }).join("")}
+
+        <g id="pkt2d" class="sim-2d-pkt" style="transform:translate(112px,196px)">
+          <rect id="pkt2dBg" x="-48" y="-15" width="96" height="30" rx="8" fill="#8b5cf6" stroke="#ffffff" stroke-width="2"/>
+          <text id="pkt2dTxt" x="0" y="4" text-anchor="middle" font-size="10" font-family="monospace" font-weight="700" fill="#ffffff">L7 · HTTP</text>
         </g>
       </svg>
     `;
@@ -603,28 +609,32 @@
       g.addEventListener("click", () => onSelectDevice(g.dataset.n2d));
     });
 
-    const mapX = { pc: 110, sw1: 300, r1: 500, sw2: 700, srv: 890 };
+    const mapX = { pc: 112, sw1: 304, r1: 500, sw2: 696, srv: 888 };
     return {
-      setTarget(st) {
-        const px = st.cable === 0 ? 205 : st.cable === 1 ? 400 : st.cable === 2 ? 600 : st.cable === 3 ? 795 : (mapX[st.node] || 500);
-        const py = LAYER_Y[st.layer] || 302;
-        const col = LAYER_CSS[st.layer] || "#3b82f6";
+      setTarget(st, cfg) {
+        const px = st.cable === 0 ? 208 : st.cable === 1 ? 402 : st.cable === 2 ? 598 : st.cable === 3 ? 792 : (mapX[st.node] || 500);
+        const py = LAYER_Y[st.layer] || 260;
+        const col = LAYER_CSS[st.layer] || "#6366f1";
         const pkt = document.getElementById("pkt2d");
         const bg = document.getElementById("pkt2dBg");
         const txt = document.getElementById("pkt2dTxt");
         if (pkt) pkt.style.transform = `translate(${px}px, ${py}px)`;
         if (bg) bg.setAttribute("fill", col);
-        if (txt) txt.textContent = `${st.layer} ${(st.headers || [st.layer])[0]}`;
+        if (txt) txt.textContent = formatPktTag(st, cfg);
 
         NODES_2D.forEach((n) => {
           const box = document.getElementById(`box2d-${n.key}`);
-          if (box) box.setAttribute("stroke-width", n.key === st.node ? "3.5" : "1.8");
-          ["L7", "L4", "L3", "L2", "L1"].forEach((l) => {
+          if (box) {
+            box.setAttribute("stroke", n.key === st.node ? n.col : "rgba(148,163,184,0.22)");
+            box.setAttribute("stroke-width", n.key === st.node ? "2.6" : "1.4");
+          }
+          n.layers.forEach((l) => {
             const p = document.getElementById(`p2d-${n.key}-${l}`);
             const t = document.getElementById(`t2d-${n.key}-${l}`);
             if (!p || !t) return;
             const active = n.key === st.node && l === st.layer;
-            p.setAttribute("fill", active ? LAYER_CSS[l] : "var(--stage-card)");
+            p.setAttribute("fill", active ? LAYER_CSS[l] : "#111827");
+            p.setAttribute("stroke", active ? LAYER_CSS[l] : "rgba(148,163,184,0.22)");
             t.setAttribute("fill", active ? "#ffffff" : LAYER_CSS[l]);
           });
         });
@@ -632,8 +642,8 @@
         for (let i = 0; i < 4; i++) {
           const line = document.getElementById(`c2d-${i}`);
           if (line) {
-            line.setAttribute("stroke", i === st.cable ? "#dc2626" : "var(--border-strong)");
-            line.setAttribute("stroke-width", i === st.cable ? "5.5" : "3.5");
+            line.setAttribute("stroke", i === st.cable ? "#38bdf8" : "#334155");
+            line.setAttribute("stroke-width", i === st.cable ? "5" : "3.5");
           }
         }
       },
@@ -902,7 +912,7 @@
     animate();
 
     return {
-      setTarget(st) {
+      setTarget(st, cfg) {
         targetPos.set(st.x, st.y + 0.35, 0);
         const col = LAYER_HEX[st.layer] || 0x3b82f6;
         pktCore.material.color.setHex(col);
@@ -916,7 +926,7 @@
         }
         Object.entries(pinEls).forEach(([k, el]) => el.classList.toggle("is-active", k === st.node));
         if (pktPin) {
-          pktPin.textContent = `${st.layer} · ${(st.headers || [st.layer])[0]}`;
+          pktPin.textContent = formatPktTag(st, cfg);
           pktPin.style.background = LAYER_CSS[st.layer] || "#3b82f6";
         }
         cables.forEach((c, idx) => {

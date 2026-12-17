@@ -41,6 +41,23 @@
           </a>`;
       }).join("");
 
+      const toolsGrid = document.querySelector(".main-content .grid-2 .grid-2");
+      if (toolsGrid && window.NetWizUI.icon) {
+        const I = window.NetWizUI.icon;
+        const icos = ["activity", "network", "calc", "book"];
+        toolsGrid.querySelectorAll("a.card").forEach((card, i) => {
+          card.classList.add("card-interactive");
+          card.style.background = "var(--surface-subtle)";
+          card.style.boxShadow = "none";
+          if (!card.querySelector(".icon-tile")) {
+            const tile = document.createElement("div");
+            tile.className = "icon-tile mb-2";
+            tile.innerHTML = I(icos[i] || "box");
+            card.prepend(tile);
+          }
+        });
+      }
+
       recentBody.innerHTML = mySubs.length
         ? mySubs.slice(-5).reverse().map((s) => `
           <tr>

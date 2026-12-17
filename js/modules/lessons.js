@@ -342,17 +342,24 @@
 
       const ch = CHAPTERS.find((c) => c.id === activeId);
       const isDone = done.includes(ch.id);
+      const heroGrads = {
+        1: "linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #2563eb 100%)",
+        2: "linear-gradient(135deg, #78350f 0%, #b45309 50%, #4338ca 100%)",
+        3: "linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #1d4ed8 100%)",
+        4: "linear-gradient(135deg, #064e3b 0%, #059669 55%, #0d9488 100%)",
+        5: "linear-gradient(135deg, #0f172a 0%, #334155 50%, #4338ca 100%)"
+      };
 
       contentEl.innerHTML = `
         <article class="card lesson-article">
-          <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
-            <div class="flex items-center gap-2">
-              <span class="badge badge-primary">${ch.code} · CSE204</span>
-              <span class="badge badge-neutral">${ch.duration}</span>
+          <div class="chapter-hero" style="background:${heroGrads[ch.id] || heroGrads[1]}">
+            <div class="flex justify-between items-center flex-wrap gap-2">
+              <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">${ch.code} · CSE204 · ${ch.duration}</span>
+              <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">${isDone ? "Đã hoàn thành" : "Chưa hoàn thành"}</span>
             </div>
-            ${isDone ? `<span class="badge badge-success">Đã hoàn thành</span>` : `<span class="badge badge-warning">Chưa hoàn thành</span>`}
+            <h2>${ch.title}</h2>
+            <p>${ch.objectives[0]}</p>
           </div>
-          <h2>${ch.title}</h2>
           <div class="alert alert-info"><strong>Ẩn dụ trực quan:</strong> ${ch.analogy}</div>
 
           <h3 id="sec-obj">Mục tiêu bài học</h3>
