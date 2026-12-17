@@ -74,9 +74,9 @@
           </div>
 
           <div class="topo-canvas-wrap">
-            <div class="flex items-center justify-between" style="padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-subtle);">
-              <span class="text-sm fw-bold mono" id="topoCanvasMeta">0 thiết bị · 0 liên kết</span>
-              <span class="badge badge-neutral" id="topoModeBadge">Chế độ: Di chuyển & Chọn</span>
+            <div class="flex items-center justify-between" style="padding:10px 14px;border-bottom:1px solid rgba(148,163,184,0.16);background:rgba(255,255,255,0.04);">
+              <span class="text-sm fw-bold mono" style="color:#e2e8f0;" id="topoCanvasMeta">0 thiết bị · 0 liên kết</span>
+              <span class="lab-step-pill" id="topoModeBadge">Chế độ: Di chuyển &amp; Chọn</span>
             </div>
             <svg id="topoSvg" class="topo-svg" viewBox="0 0 800 500" aria-label="Canvas vẽ sơ đồ tô pô mạng"></svg>
           </div>
@@ -126,11 +126,11 @@
 
         return `
           <g class="topo-node" data-node-id="${n.id}" transform="translate(${n.x}, ${n.y})" style="cursor:${linkMode ? "crosshair" : "grab"};">
-            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="var(--stage-card)" stroke="${stroke}" stroke-width="${sw}"/>
-            ${hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#dc2626"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : ""}
+            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="#162032" stroke="${stroke}" stroke-width="${sw}"/>
+            ${hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#ef4444"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : ""}
             <g style="color:${meta.color}">${svgIconPath(n.type)}</g>
-            <text x="0" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${window.NetWizUI.escapeHtml(n.name)}</text>
-            <text x="0" y="28" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--text-muted)">${window.NetWizUI.escapeHtml(n.ip || (meta.needsIp ? "Chưa có IP" : n.type))}</text>
+            <text x="0" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">${window.NetWizUI.escapeHtml(n.name)}</text>
+            <text x="0" y="28" text-anchor="middle" font-size="9" font-family="monospace" fill="#94a3b8">${window.NetWizUI.escapeHtml(n.ip || (meta.needsIp ? "Chưa có IP" : n.type))}</text>
           </g>
         `;
       }).join("");
