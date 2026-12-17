@@ -382,7 +382,7 @@ table.data-table tbody tr:hover { background: var(--surface-subtle); }
 .hero-role-btn:hover { background: rgba(99, 102, 241, 0.35); color: #ffffff; }
 
 .metrics-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 30px 0 38px; }
-.icon-tile { width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); }
+.icon-tile { width: 40px; height: 40px; border-radius: 10px; display: flex; flex-shrink: 0; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); }
 
 .lab-stage-dark {
   background: radial-gradient(ellipse 65% 40% at 50% 0%, var(--lab-glow, rgba(79, 70, 229, 0.28)), transparent 70%), linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
