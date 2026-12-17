@@ -115,19 +115,75 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-primary" id="simStepBadge">Bước 1 / 14</span>
             <button type="button" class="btn btn-secondary btn-sm" id="simPrevBtn">${I("prev", "svg-ico-sm")} Trước</button>
-            <button type="button" class="btn btn-primary btn-sm" id="simPlayBtn">${I("play", "svg-ico-sm")} Phát</button>
-            <button type="button" class="btn btn-primary btn-sm" id="simNextBtn">Tiếp ${I("next", "svg-ico-sm")}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="simPlayBtn">${I("play", "svg-ico-sm")} Phát tự động</button>
+            <button type="button" class="btn btn-primary btn-sm" id="simNextBtn">Bước tiếp ${I("next", "svg-ico-sm")}</button>
             <button type="button" class="btn btn-secondary btn-sm" id="simResetBtn">${I("reset", "svg-ico-sm")}</button>
           </div>
         </div>
+
+        <div class="sim-3d-wrap">
+          <div id="sim3dMount" class="sim-3d-canvas"></div>
+          <div id="sim3dLabels" class="sim-3d-labels"></div>
+          <div class="sim-3d-hud-top">
+            <span class="badge badge-neutral">Kéo xoay 360° · Bấm thiết bị để soi bên trong</span>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="front">Chính diện</button>
+              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="router">Soi Router R1</button>
+              <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="top">Trên cao</button>
+            </div>
+          </div>
+          <div class="sim-3d-hud-bottom">
+            <span class="badge badge-primary mono">LAN 1: 192.168.1.0/24</span>
+            <span class="badge badge-success mono">LAN 2: 10.0.0.0/24</span>
+          </div>
+        </div>
+
+        <div class="sim-subtitle-bar">
+          <div class="fw-bold mb-1" id="simStepHeadline"></div>
+          <div class="text-sm text-muted" id="simStepDesc"></div>
+        </div>
+
+        <div class="phase-scrubber">
+          <div class="phase-bar phase-1" data-jump="0">Pha 1: Đóng gói & LAN 1 (B1–B7)</div>
+          <div class="phase-bar phase-2" data-jump="7">Pha 2: Định tuyến Router R1 (B8–B9)</div>
+          <div class="phase-bar phase-3" data-jump="9">Pha 3: LAN 2 & Mở gói (B10–B14)</div>
+        </div>
+        <div class="step-dots mb-4" id="simStepDots"></div>
 
         <div class="thm-split">
           <div>
             <div class="card mb-3">
               <div class="card-header">
-                <h2 class="card-title">${I("book", "svg-ico-sm")} Nhiệm vụ Phòng Lab</h2>
-                <span class="badge badge-primary" id="simStepBadge">1 / 14</span>
+                <h3 class="card-title">${I("layers", "svg-ico-sm")} Cấu trúc Phong bì PDU (Đóng / Mở gói)</h3>
+                <span class="badge badge-primary mono" id="simLayerBadge">L7</span>
+              </div>
+              <div class="pdu-envelope-visual mb-2" id="pduEnvelopeVisual"></div>
+              <div id="simBitsBox" class="alert alert-warning mono text-sm" style="display:none;word-break:break-all;"></div>
+              <div class="table-wrap">
+                <table class="data-table" id="pduDetailTable">
+                  <thead><tr><th>Tầng / Trường</th><th>Giá trị thực tế</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${I("eye", "svg-ico-sm")} Soi bên trong thiết bị</h3>
+              </div>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${Object.entries(DEVICE_POS).map(([k, v]) => `<button type="button" class="btn btn-secondary btn-sm inspect-btn" data-dev="${k}">${v.label}</button>`).join("")}
+              </div>
+              <div id="internalInspectorBody"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card mb-3">
+              <div class="card-header">
+                <h2 class="card-title">${I("book", "svg-ico-sm")} Nhiệm vụ Phòng Lab (TryHackMe Style)</h2>
               </div>
               <div id="thmTaskList"></div>
             </div>
@@ -136,12 +192,12 @@
               <div class="flex items-center justify-between mb-2">
                 <span style="color:#38bdf8;font-weight:700;">${I("terminal", "svg-ico-sm")} netwiz@pc-01:~$</span>
                 <div class="flex gap-2 flex-wrap">
-                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="curl http://netwiz.edu.vn" style="padding:2px 7px;font-size:0.7rem;">curl</button>
-                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="ping 10.0.0.100" style="padding:2px 7px;font-size:0.7rem;">ping</button>
-                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="nslookup netwiz.edu.vn" style="padding:2px 7px;font-size:0.7rem;">nslookup</button>
+                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="curl http://netwiz.edu.vn" style="padding:2px 8px;font-size:0.72rem;">curl</button>
+                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="ping 10.0.0.100" style="padding:2px 8px;font-size:0.72rem;">ping</button>
+                  <button type="button" class="btn btn-secondary btn-sm term-quick" data-cmd="nslookup netwiz.edu.vn" style="padding:2px 8px;font-size:0.72rem;">nslookup</button>
                 </div>
               </div>
-              <div class="term-output" id="termOutput">Gõ lệnh hoặc bấm nút nhanh (curl, ping, nslookup, ipconfig) để gửi gói tin 3D.</div>
+              <div class="term-output" id="termOutput">Gõ lệnh hoặc bấm nút nhanh (curl, ping, nslookup, ipconfig) để phóng gói tin 3D.</div>
               <form id="termForm" class="term-input-row">
                 <span style="color:#10b981;">&gt;</span>
                 <input id="termInput" class="term-input" placeholder="ping 10.0.0.100" autocomplete="off" />
@@ -163,59 +219,6 @@
               </div>
               <div id="aiResultArea"></div>
             </div>` : ""}
-          </div>
-
-          <div>
-            <div class="sim-3d-wrap">
-              <div id="sim3dMount" class="sim-3d-canvas"></div>
-              <div class="sim-3d-hud-top">
-                <span class="badge badge-neutral">Kéo chuột xoay 360° · Bấm thiết bị để xem bên trong</span>
-                <div class="flex gap-2">
-                  <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="front">Chính diện</button>
-                  <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="router">Soi Router R1</button>
-                  <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="top">Trên cao</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="sim-subtitle-bar">
-              <div class="fw-bold mb-1" id="simStepHeadline"></div>
-              <div class="text-sm text-muted" id="simStepDesc"></div>
-            </div>
-
-            <div class="phase-scrubber">
-              <div class="phase-bar phase-1" data-jump="0">Pha 1: Đóng gói & LAN 1 (B1-B7)</div>
-              <div class="phase-bar phase-2" data-jump="7">Pha 2: Router R1 (B8-B9)</div>
-              <div class="phase-bar phase-3" data-jump="9">Pha 3: LAN 2 & Mở gói (B10-B14)</div>
-            </div>
-            <div class="step-dots" id="simStepDots"></div>
-
-            <div class="grid-2 mt-3">
-              <div class="card">
-                <div class="card-header">
-                  <h3 class="card-title">${I("layers", "svg-ico-sm")} Phong bì PDU</h3>
-                  <span class="badge badge-primary mono" id="simLayerBadge">L7</span>
-                </div>
-                <div class="pdu-envelope-visual mb-2" id="pduEnvelopeVisual"></div>
-                <div id="simBitsBox" class="alert alert-warning mono text-sm" style="display:none;word-break:break-all;"></div>
-                <div class="table-wrap">
-                  <table class="data-table" id="pduDetailTable">
-                    <thead><tr><th>Trường</th><th>Giá trị</th></tr></thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="card-header">
-                  <h3 class="card-title">${I("eye", "svg-ico-sm")} Soi bên trong thiết bị</h3>
-                </div>
-                <div class="flex flex-wrap gap-2 mb-3">
-                  ${Object.entries(DEVICE_POS).map(([k, v]) => `<button type="button" class="btn btn-secondary btn-sm inspect-btn" data-dev="${k}">${v.label}</button>`).join("")}
-                </div>
-                <div id="internalInspectorBody"></div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -254,13 +257,13 @@
       inspectedNode = st.node;
       renderInspector();
 
-      document.getElementById("simStepBadge").textContent = `${st.id} / ${scenario.steps.length}`;
+      document.getElementById("simStepBadge").textContent = `Bước ${st.id} / ${scenario.steps.length}`;
       document.getElementById("simStepHeadline").textContent = `Bước ${st.id}: ${st.title}`;
       document.getElementById("simStepDesc").textContent = st.desc;
       document.getElementById("simLayerBadge").textContent = st.layer;
 
       const tasks = [
-        { id: 1, title: "Task 1: Đóng gói tại PC-01", meta: "Ẩn dụ: Cho thư vào 3 lớp phong bì lồng nhau (Cổng -> IP -> MAC).", jump: 0 },
+        { id: 1, title: "Task 1: Đóng gói tại PC-01", meta: "Ẩn dụ: Cho thư vào 3 lớp phong bì lồng nhau (Cổng → IP → MAC).", jump: 0 },
         { id: 2, title: "Task 2: Chuyển mạch qua Switch SW-1", meta: "Ẩn dụ: Bảo vệ tòa nhà chỉ xem số phòng (MAC), không mở phong bì.", jump: 4 },
         { id: 3, title: "Task 3: Định tuyến tại Router R1", meta: "Ẩn dụ: Bưu cục trung tâm thay phong bì chặng mới (MAC), giữ địa chỉ nhà đích (IP).", jump: 7 },
         { id: 4, title: "Task 4: Mở gói tại WEB-SRV", meta: "Ẩn dụ: Người nhận bóc từng lớp phong bì để đọc nội dung lá thư gốc.", jump: 9 }
@@ -326,7 +329,7 @@
     function stopPlay() {
       if (timer) { clearInterval(timer); timer = null; }
       const btn = document.getElementById("simPlayBtn");
-      if (btn) btn.innerHTML = `${I("play", "svg-ico-sm")} Phát`;
+      if (btn) btn.innerHTML = `${I("play", "svg-ico-sm")} Phát tự động`;
     }
 
     function togglePlay() {
@@ -445,14 +448,17 @@
 
   function initThreeScene(mountId, onSelectDevice) {
     const mount = document.getElementById(mountId);
-    const w = mount.clientWidth || 720;
-    const h = mount.clientHeight || 390;
+    const labelLayer = document.getElementById("sim3dLabels");
+    const LAYER_CSS = { L7: "#8b5cf6", L4: "#3b82f6", L3: "#10b981", L2: "#f59e0b", L1: "#ef4444" };
+
+    const getSize = () => ({ w: Math.max(320, mount.clientWidth || 960), h: Math.max(280, mount.clientHeight || 440) });
+    let { w, h } = getSize();
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 140);
     let camTheta = 0;
-    let camPhi = 0.52;
-    let camRadius = 17.5;
+    let camPhi = 0.44;
+    let camRadius = w < 700 ? 28 : 22.5;
     let camLookX = 0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -460,59 +466,85 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     mount.appendChild(renderer.domElement);
 
-    const grid = new THREE.GridHelper(28, 28, 0x3b82f6, 0x1e293b);
-    grid.position.y = -0.01;
+    const grid = new THREE.GridHelper(34, 34, 0x38bdf8, 0x1e3a5f);
+    grid.position.y = -0.02;
     scene.add(grid);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.1);
-    dirLight.position.set(8, 14, 10);
+    const lan1Pad = new THREE.Mesh(
+      new THREE.PlaneGeometry(8.6, 5.2),
+      new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+    );
+    lan1Pad.rotation.x = -Math.PI / 2;
+    lan1Pad.position.set(-6, 0, 0);
+    scene.add(lan1Pad);
+
+    const lan2Pad = new THREE.Mesh(
+      new THREE.PlaneGeometry(8.6, 5.2),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+    );
+    lan2Pad.rotation.x = -Math.PI / 2;
+    lan2Pad.position.set(6, 0, 0);
+    scene.add(lan2Pad);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    dirLight.position.set(8, 16, 12);
     scene.add(dirLight);
-    const ptLight = new THREE.PointLight(0x06b6d4, 1.4, 24);
-    ptLight.position.set(0, 6, 4);
-    scene.add(ptLight);
+    const ptLight1 = new THREE.PointLight(0x38bdf8, 1.8, 28);
+    ptLight1.position.set(-6, 6, 5);
+    scene.add(ptLight1);
+    const ptLight2 = new THREE.PointLight(0x10b981, 1.6, 28);
+    ptLight2.position.set(6, 6, 5);
+    scene.add(ptLight2);
 
     const clickables = [];
+    const deviceAnchors = {};
+    const pinEls = {};
 
-    function makeDevice(key, x, colorHex, kind) {
+    function makeDevice(key, x, colorHex, kind, labelY) {
       const g = new THREE.Group();
       g.position.set(x, 0, 0);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.35 });
-      const glowMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.65 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.3 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.25 });
+      const glowMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.85 });
 
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.18, 1.4), bodyMat);
-      base.position.y = 0.09;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.2, 1.6), trimMat);
+      base.position.y = 0.1;
       g.add(base);
 
       if (kind === "pc") {
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.95, 0.14), bodyMat);
-        mon.position.set(0, 0.85, 0);
-        const scr = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.76, 0.16), glowMat);
-        scr.position.set(0, 0.85, 0);
-        g.add(mon, scr);
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.2), trimMat);
+        stand.position.set(0, 0.42, -0.1);
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 0.14), bodyMat);
+        mon.position.set(0, 1.12, -0.1);
+        const scr = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.92, 0.16), glowMat);
+        scr.position.set(0, 1.12, -0.1);
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 0.4), trimMat);
+        kb.position.set(0, 0.23, 0.45);
+        g.add(stand, mon, scr, kb);
       } else if (kind === "switch") {
-        const rack = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.42, 1.0), bodyMat);
-        rack.position.y = 0.42;
-        const led = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 1.04), glowMat);
-        led.position.y = 0.44;
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.52, 1.2), bodyMat);
+        rack.position.y = 0.48;
+        const led = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 1.24), glowMat);
+        led.position.y = 0.5;
         g.add(rack, led);
       } else if (kind === "router") {
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.52, 24), bodyMat);
-        cyl.position.y = 0.48;
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 10, 28), glowMat);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.62, 28), bodyMat);
+        cyl.position.y = 0.54;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 12, 32), glowMat);
         ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.76;
-        const ant1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9), glowMat);
-        ant1.position.set(-0.4, 1.15, -0.2);
+        ring.position.y = 0.88;
+        const ant1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.05), glowMat);
+        ant1.position.set(-0.48, 1.32, -0.2);
         const ant2 = ant1.clone();
-        ant2.position.x = 0.4;
+        ant2.position.x = 0.48;
         g.add(cyl, ring, ant1, ant2);
       } else {
-        const srv = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.75, 1.1), bodyMat);
-        srv.position.y = 1.05;
+        const srv = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.1, 1.25), bodyMat);
+        srv.position.y = 1.25;
         g.add(srv);
-        for (const by of [0.65, 1.05, 1.45]) {
-          const bay = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 1.14), glowMat);
+        for (const by of [0.72, 1.18, 1.64]) {
+          const bay = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.16, 1.29), glowMat);
           bay.position.y = by;
           g.add(bay);
         }
@@ -521,44 +553,83 @@
       g.userData.devKey = key;
       g.traverse((c) => { if (c.isMesh) { c.userData.devKey = key; clickables.push(c); } });
       scene.add(g);
+      deviceAnchors[key] = new THREE.Vector3(x, labelY, 0);
+
+      if (labelLayer) {
+        const info = DEVICE_POS[key];
+        const pin = document.createElement("div");
+        pin.className = "sim-label-pin";
+        pin.innerHTML = `<span class="pin-name">${info.label}</span><span class="pin-ip">${info.ip}</span>`;
+        labelLayer.appendChild(pin);
+        pinEls[key] = pin;
+      }
       return g;
     }
 
-    makeDevice("pc", -8, 0x3b82f6, "pc");
-    makeDevice("sw1", -4, 0xf59e0b, "switch");
-    makeDevice("r1", 0, 0x10b981, "router");
-    makeDevice("sw2", 4, 0xf59e0b, "switch");
-    makeDevice("srv", 8, 0x8b5cf6, "server");
+    makeDevice("pc", -8, 0x3b82f6, "pc", 2.05);
+    makeDevice("sw1", -4, 0xf59e0b, "switch", 1.35);
+    makeDevice("r1", 0, 0x10b981, "router", 2.15);
+    makeDevice("sw2", 4, 0xf59e0b, "switch", 1.35);
+    makeDevice("srv", 8, 0x8b5cf6, "server", 2.55);
+
+    const haloRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.25, 1.52, 36),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    haloRing.rotation.x = -Math.PI / 2;
+    haloRing.position.set(-8, 0.03, 0);
+    scene.add(haloRing);
 
     const cables = [];
     for (const [x1, x2] of [[-8, -4], [-4, 0], [0, 4], [4, 8]]) {
-      const mat = new THREE.MeshStandardMaterial({ color: 0x475569, emissive: 0x000000 });
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, x2 - x1, 10), mat);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, x2 - x1, 12), mat);
       mesh.rotation.z = Math.PI / 2;
-      mesh.position.set((x1 + x2) / 2, 0.25, 0);
+      mesh.position.set((x1 + x2) / 2, 0.28, 0);
       scene.add(mesh);
       cables.push(mesh);
     }
 
     const pktGroup = new THREE.Group();
     const pktCore = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.38, 0.38),
-      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 0.9 })
+      new THREE.BoxGeometry(0.68, 0.46, 0.46),
+      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x8b5cf6, emissiveIntensity: 1.0 })
     );
     const pktShell = new THREE.Mesh(
-      new THREE.BoxGeometry(0.88, 0.62, 0.62),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, wireframe: true })
+      new THREE.BoxGeometry(1.05, 0.72, 0.72),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, wireframe: true })
     );
     pktGroup.add(pktCore, pktShell);
-    pktGroup.position.set(-8, 2.9, 0);
+    pktGroup.position.set(-8, 3.2, 0);
     scene.add(pktGroup);
 
-    let targetPos = new THREE.Vector3(-8, 2.9, 0);
+    let pktPin = null;
+    if (labelLayer) {
+      pktPin = document.createElement("div");
+      pktPin.className = "sim-pkt-pin";
+      pktPin.textContent = "L7 · DATA";
+      labelLayer.appendChild(pktPin);
+    }
+
+    let targetPos = new THREE.Vector3(-8, 3.2, 0);
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
+    const proj = new THREE.Vector3();
+
+    const ro = new ResizeObserver(() => {
+      const sz = getSize();
+      w = sz.w;
+      h = sz.h;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      if (w < 680 && camRadius < 27) camRadius = 28;
+      else if (w >= 900 && camRadius > 26) camRadius = 22.5;
+    });
+    ro.observe(mount);
 
     renderer.domElement.addEventListener("pointerdown", (e) => {
       dragging = true;
@@ -584,38 +655,63 @@
       }
     });
 
+    function placePin(el, worldVec) {
+      if (!el) return;
+      proj.copy(worldVec).project(camera);
+      if (proj.z > 1) { el.style.display = "none"; return; }
+      el.style.display = "block";
+      el.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
+      el.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
+    }
+
+    let tClock = 0;
     function animate() {
       requestAnimationFrame(animate);
+      tClock += 0.05;
       pktGroup.position.lerp(targetPos, 0.12);
       pktGroup.rotation.y += 0.025;
       pktShell.rotation.x -= 0.015;
+      haloRing.scale.setScalar(1 + Math.sin(tClock) * 0.08);
       camera.position.x = camLookX + camRadius * Math.sin(camTheta) * Math.cos(camPhi);
       camera.position.y = camRadius * Math.sin(camPhi);
       camera.position.z = camRadius * Math.cos(camTheta) * Math.cos(camPhi);
-      camera.lookAt(camLookX, 1.0, 0);
+      camera.lookAt(camLookX, 1.15, 0);
       renderer.render(scene, camera);
+
+      Object.entries(deviceAnchors).forEach(([k, vec]) => placePin(pinEls[k], vec));
+      placePin(pktPin, pktGroup.position);
     }
     animate();
 
     return {
       setTarget(st) {
-        targetPos.set(st.x, st.y, 0);
+        targetPos.set(st.x, st.y + 0.35, 0);
         const col = LAYER_HEX[st.layer] || 0x3b82f6;
         pktCore.material.color.setHex(col);
         pktCore.material.emissive.setHex(col);
         const scale = 0.85 + Math.min(4, (st.headers || []).length) * 0.12;
         pktShell.scale.setScalar(scale);
+        const dPos = DEVICE_POS[st.node];
+        if (dPos) {
+          haloRing.position.set(dPos.x, 0.03, 0);
+          haloRing.material.color.setHex(col);
+        }
+        Object.entries(pinEls).forEach(([k, el]) => el.classList.toggle("is-active", k === st.node));
+        if (pktPin) {
+          pktPin.textContent = `${st.layer} · ${(st.headers || [st.layer])[0]}`;
+          pktPin.style.background = LAYER_CSS[st.layer] || "#3b82f6";
+        }
         cables.forEach((c, idx) => {
           const active = idx === st.cable;
-          c.material.color.setHex(active ? 0xef4444 : 0x475569);
-          c.material.emissive.setHex(active ? 0xef4444 : 0x000000);
-          c.material.emissiveIntensity = active ? 0.9 : 0;
+          c.material.color.setHex(active ? 0xf87171 : 0x38bdf8);
+          c.material.emissive.setHex(active ? 0xef4444 : 0x0284c7);
+          c.material.emissiveIntensity = active ? 1.1 : 0.35;
         });
       },
       setCamera(mode) {
-        if (mode === "front") { camTheta = 0; camPhi = 0.45; camRadius = 17.5; camLookX = 0; }
-        else if (mode === "router") { camTheta = 0.35; camPhi = 0.4; camRadius = 7.5; camLookX = 0; }
-        else if (mode === "top") { camTheta = 0; camPhi = 1.3; camRadius = 19; camLookX = 0; }
+        if (mode === "front") { camTheta = 0; camPhi = 0.44; camRadius = w < 700 ? 28 : 22.5; camLookX = 0; }
+        else if (mode === "router") { camTheta = 0.35; camPhi = 0.38; camRadius = 9.2; camLookX = 0; }
+        else if (mode === "top") { camTheta = 0; camPhi = 1.28; camRadius = 25; camLookX = 0; }
       }
     };
   }
