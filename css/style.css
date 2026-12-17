@@ -133,6 +133,16 @@ body {
   color: var(--text);
   line-height: 1.6;
   background-color: var(--bg-start);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-image:
     radial-gradient(circle at 14% 12%, var(--glow-1), transparent 42%),
     radial-gradient(circle at 86% 24%, var(--glow-2), transparent 40%),
@@ -140,9 +150,7 @@ body {
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
     linear-gradient(155deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
   background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px, 100% 100%;
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  transform: translateZ(0);
 }
 
 #net-signal-canvas {
@@ -200,8 +208,8 @@ code, pre, .mono {
   z-index: 120;
   height: var(--header-h);
   background: var(--surface-strong);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -350,9 +358,7 @@ code, pre, .mono {
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
-  background: var(--surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--surface-strong);
   border-right: 1px solid var(--border);
   padding: 20px 12px;
   display: flex;
@@ -415,9 +421,7 @@ code, pre, .mono {
 }
 
 .net-world-shell {
-  background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface-strong);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 24px;
@@ -459,8 +463,6 @@ code, pre, .mono {
 
 .card {
   background: var(--surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -497,7 +499,6 @@ code, pre, .mono {
 
 .stat-card {
   background: var(--surface);
-  backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 18px 20px;
@@ -907,22 +908,22 @@ table.data-table tbody tr:hover {
 
 .sim-label-pin {
   position: absolute;
-  transform: translate(-50%, -100%);
-  background: rgba(7, 15, 32, 0.86);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  top: 0;
+  left: 0;
+  background: rgba(7, 15, 32, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.4);
   border-radius: 10px;
   padding: 5px 10px;
   text-align: center;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  will-change: transform;
+  transition: border-color 0.2s ease;
 }
 
 .sim-label-pin.is-active {
   border-color: #38bdf8;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
-  transform: translate(-50%, -108%) scale(1.06);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
 }
 
 .sim-label-pin .pin-name {
@@ -942,7 +943,8 @@ table.data-table tbody tr:hover {
 
 .sim-pkt-pin {
   position: absolute;
-  transform: translate(-50%, -140%);
+  top: 0;
+  left: 0;
   background: #8b5cf6;
   color: #ffffff;
   border: 2px solid #ffffff;
@@ -952,7 +954,8 @@ table.data-table tbody tr:hover {
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 0 18px rgba(139, 92, 246, 0.75);
+  will-change: transform;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.7);
 }
 
 .sim-3d-hud-top {

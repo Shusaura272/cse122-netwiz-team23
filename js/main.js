@@ -99,6 +99,13 @@
   }
 
   let fxRaf = null;
+  let cachedParticleColor = "56, 189, 248";
+
+  function refreshParticleColor() {
+    cachedParticleColor = getComputedStyle(document.documentElement).getPropertyValue("--particle-color").trim() || "56, 189, 248";
+  }
+
+  document.addEventListener("netwiz:themechange", refreshParticleColor);
 
   function startSignalCanvas() {
     let canvas = document.getElementById("net-signal-canvas");
@@ -107,10 +114,11 @@
       canvas.id = "net-signal-canvas";
       document.body.prepend(canvas);
     }
-    const enabled = isFxEnabled();
+    const has3D = !!document.getElementById("packetSimMount") || !!document.getElementById("visitorPacketMount");
+    const enabled = isFxEnabled() && !has3D;
     canvas.style.display = enabled ? "block" : "none";
     const btn = document.getElementById("fxToggleBtn");
-    if (btn) btn.classList.toggle("is-off", !enabled);
+    if (btn) btn.classList.toggle("is-off", !isFxEnabled());
 
     if (fxRaf) {
       cancelAnimationFrame(fxRaf);
@@ -118,6 +126,7 @@
     }
     if (!enabled) return;
 
+    refreshParticleColor();
     const ctx = canvas.getContext("2d");
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -126,18 +135,24 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const count = Math.min(44, Math.max(20, Math.floor(window.innerWidth / 34)));
+    const count = Math.min(26, Math.max(14, Math.floor(window.innerWidth / 64)));
+    const maxDistSq = 135 * 135;
     const pts = Array.from({ length: count }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: 1.5 + Math.random() * 1.8
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r: 1.5 + Math.random() * 1.4
     }));
 
-    function frame() {
+    let lastTick = 0;
+    function frame(now) {
+      fxRaf = requestAnimationFrame(frame);
+      if (document.hidden || now - lastTick < 33) return;
+      lastTick = now;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const col = getComputedStyle(document.documentElement).getPropertyValue("--particle-color").trim() || "56, 189, 248";
+      const col = cachedParticleColor;
+      ctx.fillStyle = `rgba(${col}, 0.42)`;
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
         p.x += p.vx;
@@ -146,24 +161,22 @@
         if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${col}, 0.45)`;
         ctx.fill();
         for (let j = i + 1; j < pts.length; j++) {
           const q = pts[j];
           const dx = p.x - q.x;
           const dy = p.y - q.y;
-          const d = Math.hypot(dx, dy);
-          if (d < 145) {
+          const dSq = dx * dx + dy * dy;
+          if (dSq < maxDistSq) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(${col}, ${(1 - d / 145) * 0.16})`;
+            ctx.strokeStyle = `rgba(${col}, ${(1 - dSq / maxDistSq) * 0.16})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
         }
       }
-      fxRaf = requestAnimationFrame(frame);
     }
     fxRaf = requestAnimationFrame(frame);
   }
