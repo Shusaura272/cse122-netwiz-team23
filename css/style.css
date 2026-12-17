@@ -673,6 +673,7 @@ table.data-table tbody tr:hover { background: var(--surface-subtle); }
 
 .checkpoint-opt.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .toc-link.active { border-left-color: var(--primary); color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+.toc-box .btn { white-space: normal; text-align: center; line-height: 1.35; }
 
 .lab-mode-bar, .lab-context-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 .lab-mode-switch { display: inline-flex; background: var(--surface-subtle); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }

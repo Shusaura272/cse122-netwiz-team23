@@ -143,7 +143,7 @@
               <button type="button" class="lab-mode-btn ${simMode === "demo" ? "active" : ""}" id="modeDemoBtn">Xem mô phỏng</button>
               <button type="button" class="lab-mode-btn ${simMode === "lab" ? "active" : ""}" id="modeLabBtn">Thực hành Lab</button>
             </div>
-            <select id="labKeySelect" class="form-control" style="width:auto;padding:5px 10px;font-size:0.82rem;display:${simMode === "lab" ? "inline-block" : "none"};">
+            <select id="labKeySelect" class="lab-select" style="display:${simMode === "lab" ? "inline-block" : "none"};">
               <option value="ch1" ${labKey === "ch1" ? "selected" : ""}>Lab Chương 1 (OSI &amp; IP/MAC)</option>
               <option value="ch3" ${labKey === "ch3" ? "selected" : ""}>Lab Chương 3 (TCP vs UDP)</option>
             </select>
