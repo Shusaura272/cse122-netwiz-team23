@@ -295,4 +295,20 @@
     getRootPrefix,
     icon
   };
+
+  const LAB_BANNERS = {
+    ch2: { chap: 2, title: "Lab Chương 2: Luyện Giao thức & Số cổng", desc: "Lật ôn 8+ thẻ TCP/UDP rồi hoàn thành Minigame đố nhanh đạt từ 4/5 điểm trở lên." },
+    ch4: { chap: 4, title: "Lab Chương 4: Chia Subnet 32-bit", desc: "Kiểm chứng 192.168.10.45/26, 172.16.45.130/25, 10.0.0.5/30 và nộp hoàn chỉnh 1 bài tập tính toán." },
+    ch5: { chap: 5, title: "Lab Chương 5: Thiết kế mạng 8 PC + 1 Server", desc: "Kéo thả Router + Switch + Server + PC, nối dây, cấu hình IP nhất quán, bấm Kiểm tra lỗi (0 lỗi) và Lưu sơ đồ." }
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const lk = new URLSearchParams(location.search).get("lab");
+    const info = LAB_BANNERS[lk];
+    const header = document.querySelector(".main-content .page-header");
+    if (!info || !header) return;
+    const bar = document.createElement("div");
+    bar.className = "lab-context-banner mb-3";
+    bar.innerHTML = `<div><span class="badge badge-primary mr-1">Chế độ Lab</span> <strong>${info.title}:</strong> <span class="text-muted">${info.desc}</span></div><div class="flex gap-2"><a class="btn btn-secondary btn-sm" href="student-lessons.html?chapter=${info.chap}&tab=lab">Phiếu Lab</a><a class="btn btn-primary btn-sm" href="student-lessons.html?chapter=${info.chap}&tab=quiz">Làm Quiz →</a></div>`;
+    header.insertAdjacentElement("afterend", bar);
+  });
 })();

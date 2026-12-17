@@ -81,16 +81,52 @@
       { id: 11, phase: 3, task: 4, node: "srv", layer: "L2", x: 8, y: 1.7, cable: 3, title: "WEB-SRV kiểm tra FCS & gỡ Header Ethernet (L2)", desc: "Quá trình Mở gói (Decapsulation) bắt đầu: khớp MAC DD:01 và FCS hợp lệ nên bóc lớp L2.", headers: cfg.isICMP ? ["L3", "L7"] : ["L3", "L4", "L7"], details: { L2: { "Trạng thái": "Khớp MAC -> Đã gỡ L2" } } },
       { id: 12, phase: 3, task: 4, node: "srv", layer: "L3", x: 8, y: 2.1, cable: -1, title: "WEB-SRV khớp IP 10.0.0.100 & gỡ Header IPv4 (L3)", desc: "Tầng Mạng xác nhận đúng địa chỉ IP đích của máy chủ và gỡ bỏ Header IPv4.", headers: cfg.isICMP ? ["L7"] : ["L4", "L7"], details: { L3: { "Trạng thái": "Khớp IP 10.0.0.100 -> Đã gỡ L3" } } },
       { id: 13, phase: 3, task: 4, node: "srv", layer: cfg.isICMP ? "L7" : "L4", x: 8, y: cfg.isICMP ? 2.9 : 2.5, cable: -1, title: cfg.isICMP ? "Tiếp nhận ICMP Echo Request" : `WEB-SRV khớp Port ${cfg.dstPort} & gỡ Header ${cfg.transProto}`, desc: cfg.isICMP ? "Hệ điều hành tiếp nhận gói Ping từ 192.168.1.10." : `Tầng Giao vận khớp cổng dịch vụ ${cfg.dstPort}, chuyển dữ liệu lên tiến trình ${cfg.appProto}.`, headers: ["L7"], details: { L4: { "Trạng thái": cfg.isICMP ? "ICMP Handler" : `Khớp Port ${cfg.dstPort}` } } },
-      { id: 14, phase: 3, task: 4, node: "srv", layer: "L7", x: 8, y: 2.9, cable: -1, title: `Hoàn tất! WEB-SRV nhận trọn vẹn ${cfg.appProto}`, desc: `Dữ liệu gốc "${cfg.payload}" đã đến đích an toàn. Hãy bấm vào từng thiết bị 3D hoặc đổi kịch bản để so sánh!`, headers: ["L7"], details: { L7: { "Trạng thái": "200 OK / Đã tiếp nhận", "Payload gốc": cfg.payload } } }
+      { id: 14, phase: 3, task: 4, node: "srv", layer: "L7", x: 8, y: 2.9, cable: -1, title: `Hoàn tất! WEB-SRV nhận trọn vẹn ${cfg.appProto}`, desc: `Dữ liệu gốc "${cfg.payload}" đã đến đích an toàn. Hãy bấm vào từng thiết bị để soi bảng MAC/Routing hoặc đổi kịch bản để so sánh!`, headers: ["L7"], details: { L7: { "Trạng thái": "200 OK / Đã tiếp nhận", "Payload gốc": cfg.payload } } }
     ];
     return { cfg, steps };
   }
+
+  const LAB_DONE_KEY = "netwiz_lab_done_v1";
+  const LAB_CONFIGS = {
+    ch1: {
+      chapId: 1,
+      title: "Lab Chương 1: Đóng gói & Quy tắc IP / MAC qua Router",
+      subtitle: "Tự bấm Tiếp theo và trả lời đúng 6 câu hỏi kiểm tra tại các chặng then chốt để mở khóa bước tiếp theo.",
+      defaultProto: "HTTP",
+      gates: {
+        0: { q: "PC-01 vừa tạo dữ liệu HTTP ở tầng Application (L7). Khi đi xuống tầng Transport (L4), gói tin sẽ được gắn thêm Header gì và có tên PDU là gì?", opts: ["Header IPv4 → Packet", "Header TCP (cổng nguồn/đích) → Segment", "Header Ethernet (MAC) → Frame", "Chuỗi bit 0/1 → Bits"], ans: 1, exp: "Chính xác! Tầng 4 (Transport) gắn Header TCP chứa cổng nguồn/đích, tạo thành đơn vị Segment." },
+        2: { q: "Tầng Network (L3) vừa gắn Header IPv4 (192.168.1.10 → 10.0.0.100, TTL = 64). Đơn vị dữ liệu (PDU) tại tầng L3 gọi là gì?", opts: ["Data", "Segment", "Packet", "Frame"], ans: 2, exp: "Chính xác! Data (L7) → Segment (L4) → Packet (L3) → Frame (L2) → Bits (L1)." },
+        3: { q: "Vì WEB-SRV (10.0.0.100) nằm KHÁC mạng LAN với PC-01 (192.168.1.10), địa chỉ MAC đích trong khung Ethernet rời PC-01 là của ai?", opts: ["MAC của WEB-SRV (DD:01)", "MAC của Switch SW-1", "MAC cổng Default Gateway trên Router R1 (CC:01)", "FF:FF:FF:FF:FF:FF"], ans: 2, exp: "Chuẩn! MAC chỉ có ý nghĩa trong cùng mạng LAN, nên PC-01 phải gửi khung tới Router R1 để nhờ định tuyến." },
+        5: { q: "Khung Ethernet vừa đi vào Switch SW-1 (tầng L2). Switch sẽ thực hiện hành động nào?", opts: ["Mở Header IP và giảm TTL đi 1", "Đọc MAC đích, tra MAC Table và đẩy ra cổng Fa0/24 (không sửa IP/MAC)", "Đổi địa chỉ IP nguồn sang IP của Switch", "Giải mã dữ liệu HTTP"], ans: 1, exp: "Chính xác! Switch hoạt động ở tầng 2, chỉ đọc MAC đích và không đụng vào Header IP." },
+        7: { q: "Gói tin vừa tới Router R1 (tầng L3). Giá trị TTL trong IPv4 Header thay đổi như thế nào?", opts: ["Giữ nguyên 64", "Giảm từ 64 xuống 63", "Tăng từ 64 lên 65", "Đặt về 0"], ans: 1, exp: "Đúng rồi! Mỗi Router giảm TTL đi 1 để ngăn vòng lặp định tuyến vô hạn." },
+        8: { q: "Router R1 đóng khung Ethernet MỚI để gửi sang LAN 2. Thông tin nào GIỮ NGUYÊN và thông tin nào ĐỔI MỚI?", opts: ["IP đổi mới, MAC giữ nguyên", "IP giữ nguyên (End-to-End), MAC đổi mới (Hop-by-Hop)", "Cả IP và MAC đều đổi mới", "Cả IP và MAC đều giữ nguyên"], ans: 1, exp: "Xuất sắc! Đây là quy tắc vàng: IP giữ nguyên suốt hành trình, MAC đổi mới qua mỗi Router." }
+      }
+    },
+    ch3: {
+      chapId: 3,
+      title: "Lab Chương 3: Tầng Giao vận (TCP vs UDP)",
+      subtitle: "Soi Header tầng L4 qua 14 bước và vượt qua 5 chặng kiểm tra về TCP, bắt tay 3 bước và UDP.",
+      defaultProto: "HTTP",
+      gates: {
+        1: { q: "HTTP dùng giao thức giao vận TCP cổng 80. Kích thước tối thiểu của Header TCP là bao nhiêu byte (so với UDP cố định 8 bytes)?", opts: ["8 bytes", "16 bytes", "20 bytes", "64 bytes"], ans: 2, exp: "Chính xác! Header TCP tối thiểu 20 bytes (tối đa 60 bytes), nặng hơn UDP (8 bytes) nhưng đảm bảo độ tin cậy." },
+        2: { q: "Trước khi truyền được bản tin HTTP GET, TCP thiết lập kết nối bằng trình tự bắt tay 3 bước nào?", opts: ["ACK → SYN → FIN", "SYN → SYN-ACK → ACK", "DISCOVER → OFFER → ACK", "FIN → ACK → FIN"], ans: 1, exp: "Đúng! Client gửi SYN, Server trả SYN-ACK, Client xác nhận ACK để vào trạng thái ESTABLISHED." },
+        7: { q: "Khi gói tin đi qua Router R1 (không bật NAT), Router có thay đổi số hiệu cổng TCP nguồn/đích hay không?", opts: ["Có, đổi cổng đích từ 80 sang 443", "Có, đổi cổng nguồn ngẫu nhiên", "Không, Router chỉ xử lý tối đa tầng L3", "Xóa bỏ Header TCP"], ans: 2, exp: "Chuẩn! Tầng Giao vận (L4) chỉ hoạt động trên hai máy đầu cuối (end systems)." },
+        12: { q: "Web Server phân kênh (demultiplex) để giao Segment TCP này vào đúng Socket dựa trên bộ thông tin nào?", opts: ["Chỉ Port đích (80)", "Bộ 2: (IP đích, Port đích)", "Bộ 4: (IP nguồn, Port nguồn, IP đích, Port đích)", "Địa chỉ MAC nguồn"], ans: 2, exp: "Chính xác! TCP hướng kết nối dùng bộ 4 để phân biệt hàng nghìn kết nối song song trên cùng cổng 80." },
+        13: { q: "Nếu bạn đổi kịch bản sang DNS (UDP :53), tại sao DNS ưu tiên dùng UDP thay vì TCP?", opts: ["Vì UDP mã hóa dữ liệu tốt hơn", "Vì UDP không tốn trễ bắt tay, Header nhẹ 8 bytes và tốc độ nhanh", "Vì UDP truyền lại gói mất nhanh hơn TCP", "Vì UDP dùng được trên mạng cáp quang"], ans: 1, exp: "Xuất sắc! Truy vấn DNS thường rất ngắn và cần độ trễ thấp, nên UDP là lựa chọn tối ưu." }
+      }
+    }
+  };
 
   function initPacketSimulator(containerId, options = {}) {
     const root = document.getElementById(containerId);
     if (!root) return;
 
-    let protocol = options.initialProtocol || "HTTP";
+    const urlLab = new URLSearchParams(location.search).get("lab");
+    let labKey = LAB_CONFIGS[urlLab] ? urlLab : "ch1";
+    let simMode = Boolean(options.showAI && LAB_CONFIGS[urlLab]) ? "lab" : "demo";
+    let passedGates = new Set();
+
+    let protocol = (simMode === "lab" ? LAB_CONFIGS[labKey].defaultProto : null) || options.initialProtocol || "HTTP";
     let scenario = buildScenario(protocol);
     let stepIndex = 0;
     let inspectedNode = "r1";
@@ -100,6 +136,21 @@
 
     root.innerHTML = `
       <div class="net-world-shell">
+        ${options.showAI ? `
+        <div class="lab-mode-bar mb-3" id="labModeBar">
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="lab-mode-switch">
+              <button type="button" class="lab-mode-btn ${simMode === "demo" ? "active" : ""}" id="modeDemoBtn">Xem mô phỏng</button>
+              <button type="button" class="lab-mode-btn ${simMode === "lab" ? "active" : ""}" id="modeLabBtn">Thực hành Lab</button>
+            </div>
+            <select id="labKeySelect" class="form-control" style="width:auto;padding:5px 10px;font-size:0.82rem;display:${simMode === "lab" ? "inline-block" : "none"};">
+              <option value="ch1" ${labKey === "ch1" ? "selected" : ""}>Lab Chương 1 (OSI &amp; IP/MAC)</option>
+              <option value="ch3" ${labKey === "ch3" ? "selected" : ""}>Lab Chương 3 (TCP vs UDP)</option>
+            </select>
+            <span class="badge badge-primary mono" id="labScoreBadge" style="display:${simMode === "lab" ? "inline-flex" : "none"};">0 / 6 chặng</span>
+          </div>
+          <div class="text-sm text-muted" id="labModeHint"></div>
+        </div>` : ""}
         <div class="lab-stage-dark" id="labStageFrame" data-proto="${protocol}">
           <div class="lab-window-bar">
             <div class="lab-ctrl-group">
@@ -140,6 +191,8 @@
           <div class="fw-bold mb-1" id="simStepHeadline"></div>
           <div class="text-sm text-muted" id="simStepDesc"></div>
         </div>
+
+        <div id="labGateMount"></div>
 
         <div class="phase-scrubber">
           <div class="phase-bar phase-1" data-jump="0">Pha 1: Đóng gói & LAN 1 (B1–B7)</div>
@@ -366,14 +419,14 @@
         `;
       }).join("");
       root.querySelectorAll("[data-tjump]").forEach((el) => {
-        el.addEventListener("click", () => { stopPlay(); updateStep(Number(el.dataset.tjump)); });
+        el.addEventListener("click", () => { stopPlay(); safeJump(Number(el.dataset.tjump)); });
       });
 
       root.querySelectorAll(".phase-bar").forEach((b, idx) => b.classList.toggle("active", st.phase === idx + 1));
 
       const dotsEl = document.getElementById("simStepDots");
       dotsEl.innerHTML = scenario.steps.map((s, i) => `<div class="step-dot ${i < stepIndex ? "done" : i === stepIndex ? "current" : ""}" title="Bước ${s.id}: ${s.title}" data-sdot="${i}"></div>`).join("");
-      dotsEl.querySelectorAll("[data-sdot]").forEach((d) => d.addEventListener("click", () => { stopPlay(); updateStep(Number(d.dataset.sdot)); }));
+      dotsEl.querySelectorAll("[data-sdot]").forEach((d) => d.addEventListener("click", () => { stopPlay(); safeJump(Number(d.dataset.sdot)); }));
 
       const meta = {
         L2: ["ETH", "MAC Src/Dst", "l2"],
@@ -405,9 +458,122 @@
       document.querySelector("#pduDetailTable tbody").innerHTML = rows.join("");
 
       document.getElementById("simPrevBtn").disabled = stepIndex === 0;
-      document.getElementById("simNextBtn").disabled = stepIndex === scenario.steps.length - 1;
+      const activeLab = LAB_CONFIGS[labKey];
+      const gateLocked = simMode === "lab" && activeLab && activeLab.gates[stepIndex] && !passedGates.has(stepIndex);
+      document.getElementById("simNextBtn").disabled = stepIndex === scenario.steps.length - 1 || gateLocked;
 
+      const playBtn = document.getElementById("simPlayBtn");
+      if (playBtn) {
+        playBtn.style.opacity = simMode === "lab" ? "0.5" : "1";
+        playBtn.title = simMode === "lab" ? "Chế độ Thực hành không tự phát — hãy đi từng bước" : "Phát tự động";
+      }
+
+      renderLabGate();
       if (stageCtrl) stageCtrl.setTarget(st, scenario.cfg);
+    }
+
+    function firstUnpassedGateBefore(targetIdx) {
+      if (simMode !== "lab") return -1;
+      const gates = Object.keys(LAB_CONFIGS[labKey].gates).map(Number).sort((a, b) => a - b);
+      for (const g of gates) {
+        if (g < targetIdx && !passedGates.has(g)) return g;
+      }
+      return -1;
+    }
+
+    function safeJump(targetIdx) {
+      const blocker = firstUnpassedGateBefore(targetIdx);
+      if (blocker !== -1) {
+        window.NetWizUI.toast(`Hãy trả lời đúng câu hỏi chặng ở Bước ${blocker + 1} trước khi đi tiếp!`, "warning");
+        updateStep(blocker);
+        return;
+      }
+      updateStep(targetIdx);
+    }
+
+    function renderLabGate() {
+      const gateEl = document.getElementById("labGateMount");
+      const scoreEl = document.getElementById("labScoreBadge");
+      const hintEl = document.getElementById("labModeHint");
+      const selEl = document.getElementById("labKeySelect");
+      const demoBtn = document.getElementById("modeDemoBtn");
+      const labBtn = document.getElementById("modeLabBtn");
+      if (!gateEl) return;
+
+      if (demoBtn) demoBtn.classList.toggle("active", simMode === "demo");
+      if (labBtn) labBtn.classList.toggle("active", simMode === "lab");
+      if (selEl) selEl.style.display = simMode === "lab" ? "inline-block" : "none";
+
+      if (simMode !== "lab") {
+        if (scoreEl) scoreEl.style.display = "none";
+        if (hintEl) hintEl.textContent = "Đang ở chế độ Xem mô phỏng (có thể bấm Phát để chạy tự động 14 bước).";
+        gateEl.innerHTML = "";
+        return;
+      }
+
+      const lab = LAB_CONFIGS[labKey];
+      const totalGates = Object.keys(lab.gates).length;
+      if (scoreEl) {
+        scoreEl.style.display = "inline-flex";
+        scoreEl.textContent = `${passedGates.size} / ${totalGates} chặng`;
+        scoreEl.className = `badge mono ${passedGates.size === totalGates ? "badge-success" : "badge-primary"}`;
+      }
+      if (hintEl) {
+        hintEl.innerHTML = `<strong>${lab.title}</strong> · <a href="student-lessons.html?chapter=${lab.chapId}&tab=lab">Về phiếu Lab</a>`;
+      }
+
+      const gate = lab.gates[stepIndex];
+      if (!gate) {
+        gateEl.innerHTML = passedGates.size === totalGates
+          ? `<div class="alert alert-success mt-2 mb-3"><strong>Hoàn thành ${lab.title}!</strong> Bạn đã vượt qua tất cả ${totalGates}/${totalGates} chặng kiểm tra. <a href="student-lessons.html?chapter=${lab.chapId}&tab=quiz" class="fw-bold">Làm Quiz Chương ${lab.chapId} →</a></div>`
+          : "";
+        return;
+      }
+
+      const isPassed = passedGates.has(stepIndex);
+      gateEl.innerHTML = `
+        <div class="lab-gate-card ${isPassed ? "passed" : ""}">
+          <div class="flex justify-between items-center gap-2 mb-2">
+            <span class="badge ${isPassed ? "badge-success" : "badge-warning"}">${isPassed ? "Đã mở khóa chặng ✓" : `Câu hỏi chặng — Bước ${stepIndex + 1}`}</span>
+            <span class="text-sm text-muted">Trả lời đúng để mở khóa nút <strong>Tiếp</strong></span>
+          </div>
+          <div class="fw-bold mb-2">${gate.q}</div>
+          <div class="lab-gate-opts">
+            ${gate.opts.map((opt, oi) => {
+              const letter = String.fromCharCode(65 + oi);
+              return `<button type="button" class="checkpoint-opt ${isPassed && oi === gate.ans ? "correct" : ""}" data-gateopt="${oi}" ${isPassed ? "disabled" : ""}><strong>${letter}.</strong> ${opt}</button>`;
+            }).join("")}
+          </div>
+          <div class="text-sm mt-2" id="labGateFeedback" style="display:${isPassed ? "block" : "none"};color:var(--success);">${isPassed ? gate.exp : ""}</div>
+        </div>`;
+
+      if (!isPassed) {
+        gateEl.querySelectorAll("[data-gateopt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const oi = Number(btn.dataset.gateopt);
+            const fb = document.getElementById("labGateFeedback");
+            if (oi === gate.ans) {
+              passedGates.add(stepIndex);
+              if (passedGates.size === totalGates) {
+                try {
+                  const doneMap = JSON.parse(localStorage.getItem(LAB_DONE_KEY) || "{}");
+                  doneMap[lab.chapId] = true;
+                  localStorage.setItem(LAB_DONE_KEY, JSON.stringify(doneMap));
+                } catch {}
+                window.NetWizUI.toast(`Chúc mừng! Bạn đã hoàn thành ${lab.title}!`, "success");
+              } else {
+                window.NetWizUI.toast("Chính xác! Đã mở khóa bước tiếp theo.", "success");
+              }
+              updateStep(stepIndex);
+            } else {
+              btn.classList.add("wrong");
+              fb.style.display = "block";
+              fb.style.color = "var(--danger)";
+              fb.textContent = "Chưa chính xác. Hãy đọc kỹ mô tả bước và bảng Phong bì PDU ở bên dưới rồi thử lại!";
+            }
+          });
+        });
+      }
     }
 
     function stopPlay() {
@@ -417,13 +583,17 @@
     }
 
     function togglePlay() {
+      if (simMode === "lab") {
+        window.NetWizUI.toast("Đang ở chế độ Thực hành — hãy tự bấm Tiếp và trả lời câu hỏi chặng!", "info");
+        return;
+      }
       if (timer) { stopPlay(); return; }
       if (stepIndex >= scenario.steps.length - 1) updateStep(0);
       const btn = document.getElementById("simPlayBtn");
       if (btn) btn.innerHTML = `${I("pause", "svg-ico-sm")} Dừng`;
       timer = setInterval(() => {
         if (stepIndex < scenario.steps.length - 1) updateStep(stepIndex + 1);
-        else { stopPlay(); window.NetWizUI.toast("Đã hoàn tất 14 bước mô phỏng gói tin 3D!", "success"); }
+        else { stopPlay(); window.NetWizUI.toast("Đã hoàn tất 14 bước mô phỏng gói tin!", "success"); }
       }, Math.round(1400 / speedMult));
     }
 
@@ -433,16 +603,16 @@
       let msg = "";
       if (cmd.startsWith("ping")) {
         protocol = "ICMP";
-        msg = `$ ${cmdRaw}<br/>Pinging 10.0.0.100 with 32 bytes of data... Đang kích hoạt mô phỏng ICMP 3D.`;
+        msg = `$ ${cmdRaw}<br/>Pinging 10.0.0.100 with 32 bytes of data... Đã chuyển sang kịch bản ICMP.`;
       } else if (cmd.startsWith("curl https")) {
         protocol = "HTTPS";
-        msg = `$ ${cmdRaw}<br/>TLS 1.3 handshake initiated... Đang kích hoạt mô phỏng HTTPS 3D.`;
+        msg = `$ ${cmdRaw}<br/>TLS 1.3 handshake initiated... Đã chuyển sang kịch bản HTTPS.`;
       } else if (cmd.startsWith("curl")) {
         protocol = "HTTP";
-        msg = `$ ${cmdRaw}<br/>GET /index.html HTTP/1.1... Đang kích hoạt mô phỏng HTTP 3D.`;
+        msg = `$ ${cmdRaw}<br/>GET /index.html HTTP/1.1... Đã chuyển sang kịch bản HTTP.`;
       } else if (cmd.startsWith("nslookup")) {
         protocol = "DNS";
-        msg = `$ ${cmdRaw}<br/>Server: 10.0.0.100 · Query A netwiz.edu.vn... Đang kích hoạt mô phỏng DNS 3D.`;
+        msg = `$ ${cmdRaw}<br/>Server: 10.0.0.100 · Query A netwiz.edu.vn... Đã chuyển sang kịch bản DNS.`;
       } else if (cmd === "ipconfig") {
         out.innerHTML = `$ ipconfig<br/>IPv4: 192.168.1.10 · Mask: 255.255.255.0 · Gateway: 192.168.1.1`;
         return;
@@ -452,12 +622,34 @@
       }
       out.innerHTML = msg;
       document.getElementById("simProtoSelect").value = protocol;
+      document.getElementById("labStageFrame")?.setAttribute("data-proto", protocol);
       scenario = buildScenario(protocol);
       stopPlay();
       updateStep(0);
-      togglePlay();
+      if (simMode === "demo") togglePlay();
     }
 
+    document.getElementById("modeDemoBtn")?.addEventListener("click", () => {
+      simMode = "demo";
+      stopPlay();
+      updateStep(stepIndex);
+    });
+    document.getElementById("modeLabBtn")?.addEventListener("click", () => {
+      simMode = "lab";
+      stopPlay();
+      passedGates = new Set();
+      updateStep(0);
+    });
+    document.getElementById("labKeySelect")?.addEventListener("change", (e) => {
+      labKey = e.target.value;
+      passedGates = new Set();
+      protocol = LAB_CONFIGS[labKey].defaultProto;
+      document.getElementById("simProtoSelect").value = protocol;
+      document.getElementById("labStageFrame")?.setAttribute("data-proto", protocol);
+      scenario = buildScenario(protocol);
+      stopPlay();
+      updateStep(0);
+    });
     document.getElementById("simProtoSelect").addEventListener("change", (e) => {
       protocol = e.target.value;
       scenario = buildScenario(protocol);
@@ -466,8 +658,8 @@
       updateStep(0);
     });
     document.getElementById("simPrevBtn").addEventListener("click", () => { stopPlay(); updateStep(stepIndex - 1); });
-    document.getElementById("simNextBtn").addEventListener("click", () => { stopPlay(); updateStep(stepIndex + 1); });
-    document.getElementById("simResetBtn").addEventListener("click", () => { stopPlay(); updateStep(0); });
+    document.getElementById("simNextBtn").addEventListener("click", () => { stopPlay(); safeJump(stepIndex + 1); });
+    document.getElementById("simResetBtn").addEventListener("click", () => { stopPlay(); passedGates = new Set(); updateStep(0); });
     document.getElementById("simPlayBtn").addEventListener("click", togglePlay);
 
     root.querySelectorAll(".speed-btn").forEach((b) => {
@@ -479,7 +671,7 @@
     });
 
     root.querySelectorAll(".phase-bar").forEach((b) => {
-      b.addEventListener("click", () => { stopPlay(); updateStep(Number(b.dataset.jump)); });
+      b.addEventListener("click", () => { stopPlay(); safeJump(Number(b.dataset.jump)); });
     });
 
     root.querySelectorAll(".inspect-btn").forEach((b) => {
@@ -575,10 +767,10 @@
         <line id="c2d-2" x1="544" y1="324" x2="652" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
         <line id="c2d-3" x1="740" y1="324" x2="844" y2="324" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
 
-        <text x="208" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">NIC ↔ Fa0/1</text>
-        <text x="402" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Fa0/24 ↔ Gi0/0</text>
-        <text x="598" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Gi0/1 ↔ Fa0/24</text>
-        <text x="792" y="342" text-anchor="middle" font-size="9" font-family="monospace" fill="#64748b">Fa0/10 ↔ NIC</text>
+        <text x="208" y="342" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#94a3b8">NIC ↔ Fa0/1</text>
+        <text x="402" y="342" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#94a3b8">Fa0/24 ↔ Gi0/0</text>
+        <text x="598" y="342" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#94a3b8">Gi0/1 ↔ Fa0/24</text>
+        <text x="792" y="342" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#94a3b8">Fa0/10 ↔ NIC</text>
 
         ${NODES_2D.map((n) => {
           const topLayerY = LAYER_Y[n.layers[0]] - 12;
