@@ -118,6 +118,47 @@
     searchEl.addEventListener("input", renderTable);
     typeFilter.addEventListener("change", renderTable);
     renderTable();
+
+    const lesBody = document.getElementById("lessonListBody");
+    const lesForm = document.getElementById("lessonBuildForm");
+    if (lesBody && lesForm) {
+      async function renderLessons() {
+        const list = await window.NetWizAPI.getAll("lessons");
+        lesBody.innerHTML = list.length
+          ? list.map((l) => `
+            <tr>
+              <td><strong>${window.NetWizUI.escapeHtml(l.title)}</strong></td>
+              <td>Chương ${l.chapterId}</td>
+              <td>${window.NetWizUI.escapeHtml(l.duration || "20 phút")}</td>
+              <td>${window.NetWizUI.statusBadge(l.status)}</td>
+              <td><button type="button" class="btn btn-sm ${l.status === "published" ? "btn-secondary" : "btn-success"}" data-les-toggle="${l.id}">${l.status === "published" ? "Lưu trữ" : "Xuất bản"}</button></td>
+            </tr>`).join("")
+          : `<tr><td colspan="5"><div class="state-box">Chưa có bài giảng nào.</div></td></tr>`;
+        lesBody.querySelectorAll("[data-les-toggle]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const l = list.find((x) => String(x.id) === btn.dataset.lesToggle);
+            await window.NetWizAPI.update("lessons", l.id, { status: l.status === "published" ? "archived" : "published" });
+            renderLessons();
+          });
+        });
+      }
+      lesForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("lesTitle").value.trim();
+        if (!title) return;
+        await window.NetWizAPI.create("lessons", {
+          chapterId: Number(document.getElementById("lesChapter").value) || 1,
+          title,
+          duration: document.getElementById("lesDuration").value.trim() || "20 phút",
+          type: "reading",
+          status: "published"
+        });
+        lesForm.reset();
+        window.NetWizUI.toast("Đã thêm bài giảng mới.", "success");
+        renderLessons();
+      });
+      renderLessons();
+    }
   }
 
   async function initTeacherGrading() {

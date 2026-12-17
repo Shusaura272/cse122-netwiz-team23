@@ -462,17 +462,69 @@
       "status": "saved",
       "description": "Sơ đồ 2 PC nối Switch ra Router và kết nối tới Web Server ở nhánh mạng khác.",
       "nodes": [
-        { "id": "n1", "type": "PC", "name": "PC-01", "ip": "192.168.1.10", "mac": "AA:11:22:33:44:01", "x": 110, "y": 140 },
-        { "id": "n2", "type": "PC", "name": "PC-02", "ip": "192.168.1.11", "mac": "AA:11:22:33:44:02", "x": 110, "y": 300 },
-        { "id": "n3", "type": "Switch", "name": "SW-1", "ip": "", "mac": "BB:00:00:00:00:01", "x": 300, "y": 220 },
-        { "id": "n4", "type": "Router", "name": "R1", "ip": "192.168.1.1", "mac": "CC:00:00:00:00:01", "x": 490, "y": 220 },
-        { "id": "n5", "type": "Server", "name": "WEB-SRV", "ip": "10.0.0.100", "mac": "DD:99:88:77:66:01", "x": 680, "y": 220 }
+        {
+          "id": "n1",
+          "type": "PC",
+          "name": "PC-01",
+          "ip": "192.168.1.10",
+          "mac": "AA:11:22:33:44:01",
+          "x": 110,
+          "y": 140
+        },
+        {
+          "id": "n2",
+          "type": "PC",
+          "name": "PC-02",
+          "ip": "192.168.1.11",
+          "mac": "AA:11:22:33:44:02",
+          "x": 110,
+          "y": 300
+        },
+        {
+          "id": "n3",
+          "type": "Switch",
+          "name": "SW-1",
+          "ip": "",
+          "mac": "BB:00:00:00:00:01",
+          "x": 300,
+          "y": 220
+        },
+        {
+          "id": "n4",
+          "type": "Router",
+          "name": "R1",
+          "ip": "192.168.1.1",
+          "mac": "CC:00:00:00:00:01",
+          "x": 490,
+          "y": 220
+        },
+        {
+          "id": "n5",
+          "type": "Server",
+          "name": "WEB-SRV",
+          "ip": "10.0.0.100",
+          "mac": "DD:99:88:77:66:01",
+          "x": 680,
+          "y": 220
+        }
       ],
       "links": [
-        { "from": "n1", "to": "n3" },
-        { "from": "n2", "to": "n3" },
-        { "from": "n3", "to": "n4" },
-        { "from": "n4", "to": "n5" }
+        {
+          "from": "n1",
+          "to": "n3"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        },
+        {
+          "from": "n4",
+          "to": "n5"
+        }
       ],
       "createdAt": "2026-09-15T10:00:00Z",
       "updatedAt": "2026-11-20T14:00:00Z"
@@ -487,21 +539,95 @@
       "status": "saved",
       "description": "Mô hình phân nhánh 2 phòng ban dùng Switch kết nối Router trung tâm và Server nội bộ.",
       "nodes": [
-        { "id": "n1", "type": "PC", "name": "PC-A1", "ip": "192.168.10.10", "mac": "AA:10:00:00:00:01", "x": 90, "y": 110 },
-        { "id": "n2", "type": "PC", "name": "PC-A2", "ip": "192.168.10.11", "mac": "AA:10:00:00:00:02", "x": 90, "y": 220 },
-        { "id": "n3", "type": "Switch", "name": "SW-PhongA", "ip": "", "mac": "BB:10:00:00:00:01", "x": 260, "y": 165 },
-        { "id": "n4", "type": "Router", "name": "R-Core", "ip": "192.168.10.1", "mac": "CC:10:00:00:00:01", "x": 450, "y": 220 },
-        { "id": "n5", "type": "Switch", "name": "SW-PhongB", "ip": "", "mac": "BB:20:00:00:00:01", "x": 260, "y": 320 },
-        { "id": "n6", "type": "PC", "name": "PC-B1", "ip": "192.168.20.10", "mac": "AA:20:00:00:00:01", "x": 90, "y": 330 },
-        { "id": "n7", "type": "Server", "name": "SRV-Files", "ip": "172.16.0.10", "mac": "DD:16:00:00:00:10", "x": 660, "y": 220 }
+        {
+          "id": "n1",
+          "type": "PC",
+          "name": "PC-A1",
+          "ip": "192.168.10.10",
+          "mac": "AA:10:00:00:00:01",
+          "x": 90,
+          "y": 110
+        },
+        {
+          "id": "n2",
+          "type": "PC",
+          "name": "PC-A2",
+          "ip": "192.168.10.11",
+          "mac": "AA:10:00:00:00:02",
+          "x": 90,
+          "y": 220
+        },
+        {
+          "id": "n3",
+          "type": "Switch",
+          "name": "SW-PhongA",
+          "ip": "",
+          "mac": "BB:10:00:00:00:01",
+          "x": 260,
+          "y": 165
+        },
+        {
+          "id": "n4",
+          "type": "Router",
+          "name": "R-Core",
+          "ip": "192.168.10.1",
+          "mac": "CC:10:00:00:00:01",
+          "x": 450,
+          "y": 220
+        },
+        {
+          "id": "n5",
+          "type": "Switch",
+          "name": "SW-PhongB",
+          "ip": "",
+          "mac": "BB:20:00:00:00:01",
+          "x": 260,
+          "y": 320
+        },
+        {
+          "id": "n6",
+          "type": "PC",
+          "name": "PC-B1",
+          "ip": "192.168.20.10",
+          "mac": "AA:20:00:00:00:01",
+          "x": 90,
+          "y": 330
+        },
+        {
+          "id": "n7",
+          "type": "Server",
+          "name": "SRV-Files",
+          "ip": "172.16.0.10",
+          "mac": "DD:16:00:00:00:10",
+          "x": 660,
+          "y": 220
+        }
       ],
       "links": [
-        { "from": "n1", "to": "n3" },
-        { "from": "n2", "to": "n3" },
-        { "from": "n3", "to": "n4" },
-        { "from": "n6", "to": "n5" },
-        { "from": "n5", "to": "n4" },
-        { "from": "n4", "to": "n7" }
+        {
+          "from": "n1",
+          "to": "n3"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        },
+        {
+          "from": "n6",
+          "to": "n5"
+        },
+        {
+          "from": "n5",
+          "to": "n4"
+        },
+        {
+          "from": "n4",
+          "to": "n7"
+        }
       ],
       "createdAt": "2026-09-18T09:00:00Z",
       "updatedAt": "2026-11-22T15:30:00Z"
@@ -516,15 +642,56 @@
       "status": "saved",
       "description": "Minh họa miền xung đột khi các PC nối chung qua Hub tầng 1.",
       "nodes": [
-        { "id": "n1", "type": "PC", "name": "PC-01", "ip": "192.168.2.10", "mac": "AA:02:00:00:00:01", "x": 140, "y": 140 },
-        { "id": "n2", "type": "PC", "name": "PC-02", "ip": "192.168.2.11", "mac": "AA:02:00:00:00:02", "x": 140, "y": 300 },
-        { "id": "n3", "type": "Hub", "name": "HUB-01", "ip": "", "mac": "", "x": 380, "y": 220 },
-        { "id": "n4", "type": "PC", "name": "PC-03", "ip": "192.168.2.12", "mac": "AA:02:00:00:00:03", "x": 600, "y": 220 }
+        {
+          "id": "n1",
+          "type": "PC",
+          "name": "PC-01",
+          "ip": "192.168.2.10",
+          "mac": "AA:02:00:00:00:01",
+          "x": 140,
+          "y": 140
+        },
+        {
+          "id": "n2",
+          "type": "PC",
+          "name": "PC-02",
+          "ip": "192.168.2.11",
+          "mac": "AA:02:00:00:00:02",
+          "x": 140,
+          "y": 300
+        },
+        {
+          "id": "n3",
+          "type": "Hub",
+          "name": "HUB-01",
+          "ip": "",
+          "mac": "",
+          "x": 380,
+          "y": 220
+        },
+        {
+          "id": "n4",
+          "type": "PC",
+          "name": "PC-03",
+          "ip": "192.168.2.12",
+          "mac": "AA:02:00:00:00:03",
+          "x": 600,
+          "y": 220
+        }
       ],
       "links": [
-        { "from": "n1", "to": "n3" },
-        { "from": "n2", "to": "n3" },
-        { "from": "n3", "to": "n4" }
+        {
+          "from": "n1",
+          "to": "n3"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        }
       ],
       "createdAt": "2026-10-02T11:00:00Z",
       "updatedAt": "2026-11-25T10:00:00Z"
@@ -539,13 +706,43 @@
       "status": "draft",
       "description": "Bản nháp sơ đồ phòng lab gồm 2 máy trạm nối qua Switch và Router.",
       "nodes": [
-        { "id": "n1", "type": "PC", "name": "Lab-PC1", "ip": "192.168.50.10", "mac": "AA:50:00:00:00:01", "x": 130, "y": 200 },
-        { "id": "n2", "type": "Switch", "name": "SW-Lab", "ip": "", "mac": "BB:50:00:00:00:01", "x": 340, "y": 200 },
-        { "id": "n3", "type": "Router", "name": "R-Lab", "ip": "192.168.50.1", "mac": "CC:50:00:00:00:01", "x": 540, "y": 200 }
+        {
+          "id": "n1",
+          "type": "PC",
+          "name": "Lab-PC1",
+          "ip": "192.168.50.10",
+          "mac": "AA:50:00:00:00:01",
+          "x": 130,
+          "y": 200
+        },
+        {
+          "id": "n2",
+          "type": "Switch",
+          "name": "SW-Lab",
+          "ip": "",
+          "mac": "BB:50:00:00:00:01",
+          "x": 340,
+          "y": 200
+        },
+        {
+          "id": "n3",
+          "type": "Router",
+          "name": "R-Lab",
+          "ip": "192.168.50.1",
+          "mac": "CC:50:00:00:00:01",
+          "x": 540,
+          "y": 200
+        }
       ],
       "links": [
-        { "from": "n1", "to": "n2" },
-        { "from": "n2", "to": "n3" }
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        }
       ],
       "createdAt": "2026-11-28T16:00:00Z",
       "updatedAt": "2026-12-02T18:00:00Z"
@@ -560,15 +757,56 @@
       "status": "saved",
       "description": "Hai mạng LAN 192.168.1.0/24 và 192.168.2.0/24 định tuyến qua 2 Router.",
       "nodes": [
-        { "id": "n1", "type": "PC", "name": "Host-A", "ip": "192.168.1.20", "mac": "AA:01:00:00:00:20", "x": 90, "y": 210 },
-        { "id": "n2", "type": "Router", "name": "R1", "ip": "192.168.1.1", "mac": "CC:01:00:00:00:01", "x": 280, "y": 210 },
-        { "id": "n3", "type": "Router", "name": "R2", "ip": "192.168.2.1", "mac": "CC:02:00:00:00:01", "x": 470, "y": 210 },
-        { "id": "n4", "type": "Server", "name": "Host-B", "ip": "192.168.2.50", "mac": "DD:02:00:00:00:50", "x": 660, "y": 210 }
+        {
+          "id": "n1",
+          "type": "PC",
+          "name": "Host-A",
+          "ip": "192.168.1.20",
+          "mac": "AA:01:00:00:00:20",
+          "x": 90,
+          "y": 210
+        },
+        {
+          "id": "n2",
+          "type": "Router",
+          "name": "R1",
+          "ip": "192.168.1.1",
+          "mac": "CC:01:00:00:00:01",
+          "x": 280,
+          "y": 210
+        },
+        {
+          "id": "n3",
+          "type": "Router",
+          "name": "R2",
+          "ip": "192.168.2.1",
+          "mac": "CC:02:00:00:00:01",
+          "x": 470,
+          "y": 210
+        },
+        {
+          "id": "n4",
+          "type": "Server",
+          "name": "Host-B",
+          "ip": "192.168.2.50",
+          "mac": "DD:02:00:00:00:50",
+          "x": 660,
+          "y": 210
+        }
       ],
       "links": [
-        { "from": "n1", "to": "n2" },
-        { "from": "n2", "to": "n3" },
-        { "from": "n3", "to": "n4" }
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4"
+        }
       ],
       "createdAt": "2026-12-01T14:00:00Z",
       "updatedAt": "2026-12-04T09:00:00Z"
@@ -784,6 +1022,26 @@
       "detail": "Thêm chế độ chia VLSM tự động so sánh với đáp án sinh viên nhập.",
       "status": "pending",
       "createdAt": "2026-12-04T20:10:00Z"
+    },
+    {
+      "id": 4,
+      "authorName": "Đỗ Minh Tuấn (Khách)",
+      "email": "tuan.dm@gmail.com",
+      "topic": "Bổ sung sơ đồ khung Ethernet II và giao thức ARP",
+      "category": "Giao thức",
+      "detail": "Rất cần sơ đồ khung Ethernet II kèm ví dụ ARP Request/Reply trong bài giảng Chương 5.",
+      "status": "reviewed",
+      "createdAt": "2026-12-05T16:00:00Z"
+    },
+    {
+      "id": 5,
+      "authorName": "Nguyễn Ngọc Hân (Khách)",
+      "email": "han.nn@gmail.com",
+      "topic": "Thêm bảng tra cứu nhanh CIDR từ /24 đến /30",
+      "category": "Tính toán Subnet",
+      "detail": "Bảng tra nhanh giúp sinh viên đối chiếu bước nhảy và số host nhanh hơn khi ôn thi.",
+      "status": "reviewed",
+      "createdAt": "2026-12-06T10:30:00Z"
     }
   ],
   "notifications": [
@@ -833,6 +1091,33 @@
       "response": "Nên dùng 1 Switch 24 cổng nối 8 PC và 1 Server trong cùng LAN (hoặc tách VLAN), kết nối lên 1 Router biên để ra Internet. Dùng Switch thay vì Hub để tránh xung đột miền đụng độ (collision domain).",
       "confidence": "high",
       "createdAt": "2026-12-03T11:00:00Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "feature": "AI Packet Flow Narrator",
+      "prompt": "Khác biệt giữa TCP và UDP khi truyền DNS?",
+      "response": "DNS ưu tiên dùng UDP (cổng 53) vì gói truy vấn nhỏ, cần tốc độ phản hồi nhanh mà không tốn chi phí bắt tay 3 bước TCP.",
+      "confidence": "high",
+      "createdAt": "2026-12-04T09:10:00Z"
+    },
+    {
+      "id": 4,
+      "userId": 3,
+      "feature": "Simulation Session",
+      "prompt": "Phiên mô phỏng HTTPS TLS (TCP :443) — Bước 14/14",
+      "response": "Đã lưu phiên mô phỏng hoàn tất qua 5 tầng TCP/IP, Switch SW-1, Router R1 (TTL 64→63) và WEB-SRV.",
+      "confidence": "high",
+      "createdAt": "2026-12-05T15:20:00Z"
+    },
+    {
+      "id": 5,
+      "userId": 1,
+      "feature": "Simulation Session",
+      "prompt": "Phiên mô phỏng ICMP Ping (L3) — Bước 9/14",
+      "response": "Ghi chú: ICMP bỏ qua tầng Giao vận L4 và chạy trực tiếp trên IP tầng 3.",
+      "confidence": "high",
+      "createdAt": "2026-12-06T08:45:00Z"
     }
   ]
 }

@@ -1,8 +1,6 @@
 (function () {
   const SESSION_KEY = "netwiz_session_v1";
-  const THEME_KEY = "netwiz_lab_theme";
-  const FX_KEY = "netwiz_fx_enabled";
-  const THEMES = ["midnight", "fiber", "matrix", "light"];
+  const THEME_KEY = "netwiz_theme_v3";
 
   const ICONS = {
     network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
@@ -24,7 +22,8 @@
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
     menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
-    palette: '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
     play: '<polygon points="5 3 19 12 5 21 5 3"/>',
     pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
@@ -38,18 +37,17 @@
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>',
-    arrowRight: '<line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/>',
-    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+    archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
   };
 
   function icon(name, cls = "") {
-    const body = ICONS[name] || ICONS.box;
-    return `<svg class="svg-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    return `<svg class="svg-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.box}</svg>`;
   }
 
   function getRootPrefix() {
-    const path = location.pathname.replace(/\\/g, "/");
-    return path.includes("/pages/") ? "../../" : "./";
+    return location.pathname.replace(/\\/g, "/").includes("/pages/") ? "../../" : "./";
   }
 
   const DEFAULT_USERS = {
@@ -71,125 +69,21 @@
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
   }
 
-  function getLabTheme() {
-    return localStorage.getItem(THEME_KEY) || "midnight";
+  function getTheme() {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   }
 
-  function setLabTheme(theme) {
-    const next = THEMES.includes(theme) ? theme : "midnight";
+  function setTheme(theme) {
+    const next = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(THEME_KEY, next);
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) btn.innerHTML = icon(next === "dark" ? "sun" : "moon", "svg-ico-sm");
     document.dispatchEvent(new CustomEvent("netwiz:themechange", { detail: { theme: next } }));
-    document.querySelectorAll("[data-set-theme]").forEach((el) => {
-      el.classList.toggle("active", el.dataset.setTheme === next);
-    });
   }
 
-  function cycleTheme() {
-    const cur = getLabTheme();
-    const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
-    setLabTheme(next);
-    const names = { midnight: "NOC Midnight", fiber: "Fiber Optic", matrix: "Emerald Matrix", light: "Classroom Light" };
-    toast(`Đã chuyển sang không gian ${names[next]}`, "info");
-  }
-
-  function isFxEnabled() {
-    const raw = localStorage.getItem(FX_KEY);
-    return raw === null ? true : raw === "true";
-  }
-
-  let fxRaf = null;
-  let cachedParticleColor = "56, 189, 248";
-
-  function refreshParticleColor() {
-    cachedParticleColor = getComputedStyle(document.documentElement).getPropertyValue("--particle-color").trim() || "56, 189, 248";
-  }
-
-  document.addEventListener("netwiz:themechange", refreshParticleColor);
-
-  function startSignalCanvas() {
-    let canvas = document.getElementById("net-signal-canvas");
-    if (!canvas) {
-      canvas = document.createElement("canvas");
-      canvas.id = "net-signal-canvas";
-      document.body.prepend(canvas);
-    }
-    const has3D = !!document.getElementById("packetSimMount") || !!document.getElementById("visitorPacketMount");
-    const enabled = isFxEnabled() && !has3D;
-    canvas.style.display = enabled ? "block" : "none";
-    const btn = document.getElementById("fxToggleBtn");
-    if (btn) btn.classList.toggle("is-off", !isFxEnabled());
-
-    if (fxRaf) {
-      cancelAnimationFrame(fxRaf);
-      fxRaf = null;
-    }
-    if (!enabled) return;
-
-    refreshParticleColor();
-    const ctx = canvas.getContext("2d");
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const count = Math.min(26, Math.max(14, Math.floor(window.innerWidth / 64)));
-    const maxDistSq = 135 * 135;
-    const pts = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      r: 1.5 + Math.random() * 1.4
-    }));
-
-    let lastTick = 0;
-    function frame(now) {
-      fxRaf = requestAnimationFrame(frame);
-      if (document.hidden || now - lastTick < 33) return;
-      lastTick = now;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const col = cachedParticleColor;
-      ctx.fillStyle = `rgba(${col}, 0.42)`;
-      for (let i = 0; i < pts.length; i++) {
-        const p = pts[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-        for (let j = i + 1; j < pts.length; j++) {
-          const q = pts[j];
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
-          const dSq = dx * dx + dy * dy;
-          if (dSq < maxDistSq) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(${col}, ${(1 - dSq / maxDistSq) * 0.16})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
-      }
-    }
-    fxRaf = requestAnimationFrame(frame);
-  }
-
-  function setFxEnabled(val) {
-    localStorage.setItem(FX_KEY, String(!!val));
-    startSignalCanvas();
-  }
-
-  function toggleFx() {
-    const next = !isFxEnabled();
-    setFxEnabled(next);
-    toast(next ? "Đã bật hiệu ứng tín hiệu mạng nền" : "Đã tắt hiệu ứng nền", "info");
+  function toggleTheme() {
+    setTheme(getTheme() === "dark" ? "light" : "dark");
   }
 
   function toast(message, type = "info") {
@@ -204,24 +98,21 @@
     el.className = `toast ${type}`;
     el.textContent = message;
     container.appendChild(el);
-    setTimeout(() => {
-      el.style.opacity = "0";
-      el.style.transition = "opacity 0.25s ease";
-      setTimeout(() => el.remove(), 260);
-    }, 3200);
+    setTimeout(() => el.remove(), 3000);
   }
 
   function getNavConfig(prefix) {
     return {
       visitor: [
         { href: `${prefix}index.html`, label: "Trang chủ", ico: "home" },
-        { href: `${prefix}pages/visitor/visitor-packet-preview.html`, label: "Mô phỏng mẫu", ico: "box" },
+        { href: `${prefix}pages/student/student-lessons.html`, label: "Bài giảng 5 Chương", ico: "file" },
+        { href: `${prefix}pages/visitor/visitor-packet-preview.html`, label: "Mô phỏng mẫu", ico: "activity" },
         { href: `${prefix}pages/visitor/visitor-topic-feedback.html`, label: "Góp ý chủ đề", ico: "message" }
       ],
       student: [
         { href: `${prefix}pages/student/student-dashboard.html`, label: "Bảng điều khiển SV", ico: "dashboard" },
         { href: `${prefix}pages/student/student-lessons.html`, label: "Bài giảng 5 Chương", ico: "file" },
-        { href: `${prefix}pages/student/student-packet-sim.html`, label: "Phòng Lab Gói tin 3D", ico: "activity" },
+        { href: `${prefix}pages/student/student-packet-sim.html`, label: "Mô phỏng Gói tin", ico: "activity" },
         { href: `${prefix}pages/student/student-topology-editor.html`, label: "Topology Editor", ico: "network" },
         { href: `${prefix}pages/student/student-network-calculation.html`, label: "Tính toán Subnet", ico: "calc" },
         { href: `${prefix}pages/student/student-protocol-flashcards.html`, label: "Thẻ Giao thức", ico: "book" }
@@ -229,7 +120,7 @@
       teacher: [
         { href: `${prefix}pages/teacher/teacher-dashboard.html`, label: "Bảng điều khiển GV", ico: "dashboard" },
         { href: `${prefix}pages/teacher/teacher-topology-builder.html`, label: "Xây tô pô mẫu", ico: "network" },
-        { href: `${prefix}pages/teacher/teacher-exercise-build.html`, label: "Xây bài tập", ico: "file" },
+        { href: `${prefix}pages/teacher/teacher-exercise-build.html`, label: "Bài tập & Bài giảng", ico: "file" },
         { href: `${prefix}pages/teacher/teacher-grading.html`, label: "Chấm bài", ico: "check" },
         { href: `${prefix}pages/teacher/teacher-class-analysis.html`, label: "Phân tích lớp", ico: "chart" }
       ],
@@ -247,46 +138,8 @@
     };
   }
 
-  function renderThemePicker(containerId) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const cur = getLabTheme();
-    const fx = isFxEnabled();
-    const list = [
-      { id: "midnight", name: "NOC Midnight", sub: "Xanh đêm sâu", bg: "linear-gradient(135deg,#050a15,#3b82f6,#06b6d4)" },
-      { id: "fiber", name: "Fiber Optic", sub: "Tím chàm sợi quang", bg: "linear-gradient(135deg,#09061a,#8b5cf6,#38bdf8)" },
-      { id: "matrix", name: "Emerald Matrix", sub: "Xanh lục phòng server", bg: "linear-gradient(135deg,#02120e,#10b981,#2dd4bf)" },
-      { id: "light", name: "Classroom Light", sub: "Nền sáng trình chiếu", bg: "linear-gradient(135deg,#f1f5fb,#2563eb,#0891b2)" }
-    ];
-    el.innerHTML = `
-      <div class="theme-grid mb-3">
-        ${list.map((t) => `
-          <button type="button" class="theme-option ${cur === t.id ? "active" : ""}" data-set-theme="${t.id}">
-            <div class="theme-swatch-bar" style="background:${t.bg}"></div>
-            <div class="fw-bold text-sm">${t.name}</div>
-            <div class="text-muted" style="font-size:0.74rem;">${t.sub}</div>
-          </button>
-        `).join("")}
-      </div>
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <span class="text-sm text-muted">Hiệu ứng hạt tín hiệu mạng nền (Canvas Parallax)</span>
-        <button type="button" class="btn btn-secondary btn-sm" id="pickerFxBtn">${fx ? "Đang BẬT — Nhấn để tắt" : "Đang TẮT — Nhấn để bật"}</button>
-      </div>
-    `;
-    el.querySelectorAll("[data-set-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => setLabTheme(btn.dataset.setTheme));
-    });
-    const fxBtn = document.getElementById("pickerFxBtn");
-    if (fxBtn) {
-      fxBtn.addEventListener("click", () => {
-        toggleFx();
-        fxBtn.textContent = isFxEnabled() ? "Đang BẬT — Nhấn để tắt" : "Đang TẮT — Nhấn để bật";
-      });
-    }
-  }
-
   function renderHeaderAndSidebar(options = {}) {
-    setLabTheme(getLabTheme());
+    setTheme(getTheme());
     const prefix = getRootPrefix();
     const user = getCurrentUser();
     const role = options.activeRole || user.role || "student";
@@ -305,7 +158,7 @@
             <span class="brand-tag">CSE122</span>
           </a>
         </div>
-        <nav class="topbar-nav" aria-label="Điều hướng nhanh">
+        <nav class="topbar-nav" aria-label="Điều hướng chính">
           ${quickLinks.slice(0, 4).map((item) => {
             const fname = item.href.split("/").pop();
             return `<a href="${item.href}" class="${fname === currentFile ? "active" : ""}">${item.label}</a>`;
@@ -321,30 +174,24 @@
               <option value="admin" ${role === "admin" ? "selected" : ""}>Quản trị viên</option>
             </select>
           </div>
-          <button class="icon-btn" id="fxToggleBtn" title="Bật / tắt hiệu ứng nền Canvas" aria-label="Bật tắt hiệu ứng">${icon("sparkles", "svg-ico-sm")}</button>
-          <button class="icon-btn" id="themeToggleBtn" title="Đổi không gian Phòng Lab (4 chủ đề)" aria-label="Đổi chủ đề">${icon("palette", "svg-ico-sm")}</button>
+          <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển giao diện">${icon(getTheme() === "dark" ? "sun" : "moon", "svg-ico-sm")}</button>
           <a class="icon-btn" href="${prefix}pages/shared/notifications.html" title="Thông báo" aria-label="Thông báo">${icon("bell", "svg-ico-sm")}<span class="notif-dot"></span></a>
           <a class="btn btn-sm btn-secondary" href="${prefix}pages/shared/profile.html">${user.avatar || "NW"}</a>
         </div>
       `;
 
-      const select = document.getElementById("roleSwitchSelect");
-      if (select) {
-        select.addEventListener("change", (e) => {
-          const newRole = e.target.value;
-          setCurrentUser(DEFAULT_USERS[newRole]);
-          const targets = {
-            visitor: `${prefix}index.html`,
-            student: `${prefix}pages/student/student-dashboard.html`,
-            teacher: `${prefix}pages/teacher/teacher-dashboard.html`,
-            admin: `${prefix}pages/admin/admin-dashboard.html`
-          };
-          location.href = targets[newRole];
-        });
-      }
-
-      document.getElementById("themeToggleBtn")?.addEventListener("click", cycleTheme);
-      document.getElementById("fxToggleBtn")?.addEventListener("click", toggleFx);
+      document.getElementById("roleSwitchSelect")?.addEventListener("change", (e) => {
+        const newRole = e.target.value;
+        setCurrentUser(DEFAULT_USERS[newRole]);
+        const targets = {
+          visitor: `${prefix}index.html`,
+          student: `${prefix}pages/student/student-dashboard.html`,
+          teacher: `${prefix}pages/teacher/teacher-dashboard.html`,
+          admin: `${prefix}pages/admin/admin-dashboard.html`
+        };
+        location.href = targets[newRole];
+      });
+      document.getElementById("themeToggleBtn")?.addEventListener("click", toggleTheme);
     }
 
     const sidebarEl = document.getElementById("appSidebar");
@@ -362,10 +209,7 @@
           <div class="sidebar-links">
             ${items.map((item) => {
               const fname = item.href.split("/").pop();
-              return `<a class="sidebar-link ${fname === currentFile ? "active" : ""}" href="${item.href}">
-                ${icon(item.ico, "svg-ico-sm")}
-                <span>${item.label}</span>
-              </a>`;
+              return `<a class="sidebar-link ${fname === currentFile ? "active" : ""}" href="${item.href}">${icon(item.ico, "svg-ico-sm")}<span>${item.label}</span></a>`;
             }).join("")}
           </div>
         </div>
@@ -378,8 +222,16 @@
 
       document.getElementById("sidebarToggleBtn")?.addEventListener("click", () => sidebarEl.classList.toggle("open"));
     }
+  }
 
-    startSignalCanvas();
+  function renderLoading(el, text = "Đang tải dữ liệu...") {
+    if (el) el.innerHTML = `<div class="state-box"><div class="spinner"></div><div class="text-sm">${text}</div></div>`;
+  }
+
+  function renderError(el, onRetry, text = "Không thể tải dữ liệu. Vui lòng thử lại.") {
+    if (!el) return;
+    el.innerHTML = `<div class="alert alert-danger flex justify-between items-center flex-wrap gap-2"><span>${text}</span><button type="button" class="btn btn-danger btn-sm" data-retry-btn>Thử lại</button></div>`;
+    el.querySelector("[data-retry-btn]")?.addEventListener("click", onRetry);
   }
 
   function formatDate(iso) {
@@ -394,6 +246,7 @@
   function statusBadge(status) {
     const map = {
       active: ["Hoạt động", "badge-success"],
+      published: ["Đã xuất bản", "badge-success"],
       disabled: ["Vô hiệu hóa", "badge-danger"],
       pending: ["Đang chờ", "badge-warning"],
       passed: ["Đạt", "badge-success"],
@@ -418,15 +271,24 @@
 
   window.NetWizUI = {
     renderHeaderAndSidebar,
-    renderThemePicker,
-    setLabTheme,
-    getLabTheme,
-    setFxEnabled,
-    isFxEnabled,
+    renderThemePicker: (id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = `<div class="flex justify-between items-center flex-wrap gap-2"><div><strong>Chế độ Sáng / Tối (Dark Mode)</strong><div class="text-sm text-muted">Mặc định dùng nền Sáng học thuật giúp đọc lý thuyết rõ nét, không mỏi mắt.</div></div><button type="button" class="btn btn-secondary btn-sm" id="pickerDarkBtn">Chuyển sang ${getTheme() === "dark" ? "Chế độ Sáng" : "Chế độ Tối"}</button></div>`;
+      el.querySelector("#pickerDarkBtn")?.addEventListener("click", () => {
+        toggleTheme();
+        window.NetWizUI.renderThemePicker(id);
+      });
+    },
+    getTheme,
+    setTheme,
+    toggleTheme,
     getCurrentUser,
     setCurrentUser,
     DEFAULT_USERS,
     toast,
+    renderLoading,
+    renderError,
     formatDate,
     statusBadge,
     escapeHtml,
