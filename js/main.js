@@ -1,6 +1,7 @@
 (function () {
   const SESSION_KEY = "netwiz_session_v1";
-  const THEME_KEY = "netwiz_theme_v3";
+  const THEME_KEY = "netwiz_theme_v6";
+  const VALID_THEMES = ["midnight", "fiber", "matrix", "light"];
 
   const ICONS = {
     network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
@@ -70,20 +71,21 @@
   }
 
   function getTheme() {
-    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    const saved = localStorage.getItem(THEME_KEY);
+    return VALID_THEMES.includes(saved) ? saved : "midnight";
   }
 
   function setTheme(theme) {
-    const next = theme === "dark" ? "dark" : "light";
+    const next = VALID_THEMES.includes(theme) ? theme : "midnight";
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(THEME_KEY, next);
     const btn = document.getElementById("themeToggleBtn");
-    if (btn) btn.innerHTML = icon(next === "dark" ? "sun" : "moon", "svg-ico-sm");
+    if (btn) btn.innerHTML = icon(next === "light" ? "moon" : "sun", "svg-ico-sm");
     document.dispatchEvent(new CustomEvent("netwiz:themechange", { detail: { theme: next } }));
   }
 
   function toggleTheme() {
-    setTheme(getTheme() === "dark" ? "light" : "dark");
+    setTheme(getTheme() === "light" ? "midnight" : "light");
   }
 
   function toast(message, type = "info") {
@@ -174,7 +176,7 @@
               <option value="admin" ${role === "admin" ? "selected" : ""}>Quản trị viên</option>
             </select>
           </div>
-          <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển giao diện">${icon(getTheme() === "dark" ? "sun" : "moon", "svg-ico-sm")}</button>
+          <button class="icon-btn" id="themeToggleBtn" title="Chuyển chế độ Tối (v2) / Sáng" aria-label="Chuyển giao diện">${icon(getTheme() === "light" ? "moon" : "sun", "svg-ico-sm")}</button>
           <a class="icon-btn" href="${prefix}pages/shared/notifications.html" title="Thông báo" aria-label="Thông báo">${icon("bell", "svg-ico-sm")}<span class="notif-dot"></span></a>
           <a class="btn btn-sm btn-secondary" href="${prefix}pages/shared/profile.html">${user.avatar || "NW"}</a>
         </div>
@@ -274,10 +276,24 @@
     renderThemePicker: (id) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.innerHTML = `<div class="flex justify-between items-center flex-wrap gap-2"><div><strong>Chế độ Sáng / Tối (Dark Mode)</strong><div class="text-sm text-muted">Mặc định dùng nền Sáng học thuật giúp đọc lý thuyết rõ nét, không mỏi mắt.</div></div><button type="button" class="btn btn-secondary btn-sm" id="pickerDarkBtn">Chuyển sang ${getTheme() === "dark" ? "Chế độ Sáng" : "Chế độ Tối"}</button></div>`;
-      el.querySelector("#pickerDarkBtn")?.addEventListener("click", () => {
-        toggleTheme();
-        window.NetWizUI.renderThemePicker(id);
+      const cur = getTheme();
+      const list = [
+        { k: "midnight", name: "Midnight Cyber (v2)", desc: "Xanh navy sâu · Cyan phát sáng", sw: "linear-gradient(135deg,#0ea5e9,#2563eb)" },
+        { k: "fiber", name: "Fiber Violet", desc: "Tím quang học · Xanh lam", sw: "linear-gradient(135deg,#8b5cf6,#3b82f6)" },
+        { k: "matrix", name: "Matrix Emerald", desc: "Xanh ngọc lục bảo · Terminal", sw: "linear-gradient(135deg,#10b981,#0d9488)" },
+        { k: "light", name: "Academic Light", desc: "Nền sáng dịu cho đọc dài", sw: "linear-gradient(135deg,#e0f2fe,#2563eb)" }
+      ];
+      el.innerHTML = `<div class="grid-4">${list.map((t) => `
+        <button type="button" class="card card-interactive text-left" data-picktheme="${t.k}" style="cursor:pointer;padding:14px;border-color:${cur === t.k ? "var(--primary)" : "var(--border)"};">
+          <div style="height:28px;border-radius:7px;background:${t.sw};margin-bottom:8px;"></div>
+          <div class="fw-bold text-sm" style="color:var(--text);">${t.name}</div>
+          <div class="text-sm text-muted" style="font-size:0.76rem;">${t.desc}</div>
+        </button>`).join("")}</div>`;
+      el.querySelectorAll("[data-picktheme]").forEach((b) => {
+        b.addEventListener("click", () => {
+          setTheme(b.dataset.picktheme);
+          window.NetWizUI.renderThemePicker(id);
+        });
       });
     },
     getTheme,
