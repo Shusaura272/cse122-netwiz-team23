@@ -220,6 +220,7 @@
       ],
       student: [
         { href: `${prefix}pages/student/student-dashboard.html`, label: "Bảng điều khiển SV", ico: "dashboard" },
+        { href: `${prefix}pages/student/student-lessons.html`, label: "Bài giảng 5 Chương", ico: "file" },
         { href: `${prefix}pages/student/student-packet-sim.html`, label: "Phòng Lab Gói tin 3D", ico: "activity" },
         { href: `${prefix}pages/student/student-topology-editor.html`, label: "Topology Editor", ico: "network" },
         { href: `${prefix}pages/student/student-network-calculation.html`, label: "Tính toán Subnet", ico: "calc" },

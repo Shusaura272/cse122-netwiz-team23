@@ -19,14 +19,17 @@
     document.getElementById("kpiTopos").textContent = myTopos.length;
     document.getElementById("kpiProgress").textContent = `${Math.min(100, Math.round((mySubs.length / Math.max(1, exercises.length)) * 100 + 35))}%`;
 
-    document.getElementById("chapterProgressList").innerHTML = chapters.filter((c) => c.status === "active").map((c, idx) => {
-      const pct = [100, 85, 70, 60, 45][idx] || 50;
+    let doneChaps = [1];
+    try { doneChaps = JSON.parse(localStorage.getItem("netwiz_completed_chapters_v1") || "[1]"); } catch {}
+    document.getElementById("chapterProgressList").innerHTML = chapters.filter((c) => c.status === "active").map((c) => {
+      const isDone = doneChaps.includes(c.order);
+      const pct = isDone ? 100 : 0;
       return `
-        <div class="bar-row">
+        <a class="bar-row" href="student-lessons.html?chapter=${c.order}" style="color:inherit;">
           <div class="fw-bold text-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${window.NetWizUI.escapeHtml(c.title)}">Chương ${c.order}</div>
           <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
-          <div class="mono text-sm fw-bold">${pct}%</div>
-        </div>
+          <div class="mono text-sm fw-bold" style="color:${isDone ? "var(--success)" : "var(--text-light)"}">${isDone ? "Xong" : "Học"}</div>
+        </a>
       `;
     }).join("");
 

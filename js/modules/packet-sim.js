@@ -127,8 +127,12 @@
           <div id="sim3dMount" class="sim-3d-canvas"></div>
           <div id="sim3dLabels" class="sim-3d-labels"></div>
           <div class="sim-3d-hud-top">
-            <span class="badge badge-neutral">Kéo xoay 360° · Bấm thiết bị để soi bên trong</span>
-            <div class="flex gap-2">
+            <div class="flex gap-2 items-center flex-wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="mode2dBtn">2D Siêu mượt</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="mode3dBtn">3D WebGL</button>
+              <span class="badge badge-neutral" id="simModeHint">Bấm thiết bị để soi bảng MAC / Routing</span>
+            </div>
+            <div class="flex gap-2" id="simCamControls">
               <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="front">Chính diện</button>
               <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="router">Soi Router R1</button>
               <button type="button" class="btn btn-secondary btn-sm cam-btn" data-cam="top">Trên cao</button>
@@ -224,15 +228,56 @@
       </div>
     `;
 
-    let threeCtrl = null;
-    if (window.THREE) {
-      threeCtrl = initThreeScene("sim3dMount", (devKey) => {
-        inspectedNode = devKey;
-        renderInspector();
-      });
-    } else {
-      document.getElementById("sim3dMount").innerHTML = `<div class="state-box" style="margin:60px 20px;">Đang chạy chế độ ngoại tuyến (không tải được Three.js CDN). Bạn vẫn có thể điều khiển 14 bước và xem chi tiết PDU bên dưới.</div>`;
+    function isSoftwareWebGL() {
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+        if (!gl) return true;
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        if (!dbg) return false;
+        const name = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").toLowerCase();
+        return /swiftshader|llvmpipe|software|basic render|mesa offscreen/.test(name);
+      } catch {
+        return true;
+      }
     }
+
+    let stageCtrl = null;
+    let renderMode = "2d";
+
+    function mountStage(mode) {
+      const mount = document.getElementById("sim3dMount");
+      const labels = document.getElementById("sim3dLabels");
+      const camCtrl = document.getElementById("simCamControls");
+      const hint = document.getElementById("simModeHint");
+      if (stageCtrl && stageCtrl.dispose) stageCtrl.dispose();
+      mount.innerHTML = "";
+      labels.innerHTML = "";
+
+      if (mode === "3d" && window.THREE) {
+        renderMode = "3d";
+        camCtrl.style.display = "flex";
+        hint.textContent = "Kéo xoay 360° · Bấm thiết bị để soi";
+        stageCtrl = initThreeScene("sim3dMount", (devKey) => { inspectedNode = devKey; renderInspector(); });
+      } else {
+        renderMode = "2d";
+        camCtrl.style.display = "none";
+        hint.textContent = "Chế độ SVG siêu mượt · Bấm thiết bị để soi";
+        stageCtrl = init2dStage("sim3dMount", (devKey) => { inspectedNode = devKey; renderInspector(); });
+      }
+      document.getElementById("mode2dBtn").className = `btn btn-sm ${renderMode === "2d" ? "btn-primary" : "btn-secondary"}`;
+      document.getElementById("mode3dBtn").className = `btn btn-sm ${renderMode === "3d" ? "btn-primary" : "btn-secondary"}`;
+      if (stageCtrl) stageCtrl.setTarget(scenario.steps[stepIndex]);
+    }
+
+    document.getElementById("mode2dBtn").addEventListener("click", () => mountStage("2d"));
+    document.getElementById("mode3dBtn").addEventListener("click", () => {
+      if (!window.THREE) { window.NetWizUI.toast("Cần kết nối mạng để tải Three.js 3D.", "warning"); return; }
+      mountStage("3d");
+    });
+
+    const prefer3d = window.THREE && !isSoftwareWebGL();
+    mountStage(prefer3d ? "3d" : "2d");
 
     function renderInspector() {
       const data = INTERNAL_TABLES[inspectedNode] || INTERNAL_TABLES.r1;
@@ -323,7 +368,7 @@
       document.getElementById("simPrevBtn").disabled = stepIndex === 0;
       document.getElementById("simNextBtn").disabled = stepIndex === scenario.steps.length - 1;
 
-      if (threeCtrl) threeCtrl.setTarget(st);
+      if (stageCtrl) stageCtrl.setTarget(st);
     }
 
     function stopPlay() {
@@ -405,7 +450,7 @@
     });
 
     root.querySelectorAll(".cam-btn").forEach((b) => {
-      b.addEventListener("click", () => threeCtrl && threeCtrl.setCamera(b.dataset.cam));
+      b.addEventListener("click", () => stageCtrl && stageCtrl.setCamera && stageCtrl.setCamera(b.dataset.cam));
     });
 
     root.querySelectorAll(".term-quick").forEach((b) => {
@@ -446,6 +491,99 @@
     updateStep(0);
   }
 
+  function init2dStage(mountId, onSelectDevice) {
+    const mount = document.getElementById(mountId);
+    const LAYER_CSS = { L7: "#8b5cf6", L4: "#3b82f6", L3: "#10b981", L2: "#f59e0b", L1: "#ef4444" };
+    const LAYER_Y = { L7: 238, L4: 270, L3: 302, L2: 334, L1: 366 };
+    const NODES_2D = [
+      { key: "pc", x: 110, label: "PC-01", ip: "192.168.1.10", col: "#3b82f6", layers: ["L7", "L4", "L3", "L2", "L1"] },
+      { key: "sw1", x: 300, label: "SW-1", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
+      { key: "r1", x: 500, label: "Router R1", ip: "192.168.1.1 | 10.0.0.1", col: "#10b981", layers: ["L3", "L2", "L1"] },
+      { key: "sw2", x: 700, label: "SW-2", ip: "Switch L2", col: "#f59e0b", layers: ["L2", "L1"] },
+      { key: "srv", x: 890, label: "WEB-SRV", ip: "10.0.0.100", col: "#8b5cf6", layers: ["L7", "L4", "L3", "L2", "L1"] }
+    ];
+
+    function devGlyph(key) {
+      if (key === "pc") return '<rect x="-18" y="-16" width="36" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="-10" y1="14" x2="10" y2="14" stroke="currentColor" stroke-width="2.2"/><line x1="0" y1="8" x2="0" y2="14" stroke="currentColor" stroke-width="2.2"/>';
+      if (key === "r1") return '<circle cx="0" cy="-2" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M-8 -2h16M0 -10v16" stroke="currentColor" stroke-width="2.2"/>';
+      if (key === "srv") return '<rect x="-14" y="-18" width="28" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="-9" x2="8" y2="-9" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="-1" x2="8" y2="-1" stroke="currentColor" stroke-width="2.2"/><line x1="-8" y1="7" x2="8" y2="7" stroke="currentColor" stroke-width="2.2"/>';
+      return '<rect x="-20" y="-10" width="40" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="-11" cy="-1" r="2.2" fill="currentColor"/><circle cx="-3" cy="-1" r="2.2" fill="currentColor"/><circle cx="5" cy="-1" r="2.2" fill="currentColor"/><circle cx="13" cy="-1" r="2.2" fill="currentColor"/>';
+    }
+
+    mount.innerHTML = `
+      <svg class="sim-2d-svg" viewBox="0 0 1000 420" role="img" aria-label="Sơ đồ mạng 2D siêu mượt">
+        <rect x="24" y="56" width="360" height="332" rx="16" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.3)" stroke-dasharray="6 4"/>
+        <rect x="616" y="56" width="360" height="332" rx="16" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.3)" stroke-dasharray="6 4"/>
+        <line id="c2d-0" x1="110" y1="366" x2="300" y2="366" stroke="#38bdf8" stroke-width="4" stroke-dasharray="8 5"/>
+        <line id="c2d-1" x1="300" y1="366" x2="500" y2="366" stroke="#38bdf8" stroke-width="4" stroke-dasharray="8 5"/>
+        <line id="c2d-2" x1="500" y1="366" x2="700" y2="366" stroke="#38bdf8" stroke-width="4" stroke-dasharray="8 5"/>
+        <line id="c2d-3" x1="700" y1="366" x2="890" y2="366" stroke="#38bdf8" stroke-width="4" stroke-dasharray="8 5"/>
+        ${NODES_2D.map((n) => `
+          <g class="sim-2d-node" data-n2d="${n.key}">
+            <rect id="box2d-${n.key}" x="${n.x - 66}" y="78" width="132" height="120" rx="14" fill="rgba(10,18,36,0.92)" stroke="${n.col}" stroke-width="2"/>
+            <g transform="translate(${n.x}, 116)" style="color:${n.col}">${devGlyph(n.key)}</g>
+            <text x="${n.x}" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#f8fafc">${n.label}</text>
+            <text x="${n.x}" y="176" text-anchor="middle" font-size="10" font-family="monospace" fill="#93c5fd">${n.ip}</text>
+            <line x1="${n.x}" y1="198" x2="${n.x}" y2="366" stroke="rgba(148,163,184,0.3)" stroke-width="2" stroke-dasharray="4 4"/>
+            ${["L7", "L4", "L3", "L2", "L1"].map((l) => {
+              const ok = n.layers.includes(l);
+              return `
+                <g opacity="${ok ? "1" : "0.18"}">
+                  <rect id="p2d-${n.key}-${l}" x="${n.x - 42}" y="${LAYER_Y[l] - 12}" width="84" height="24" rx="6" fill="rgba(15,23,42,0.85)" stroke="${LAYER_CSS[l]}" stroke-width="1.4"/>
+                  <text id="t2d-${n.key}-${l}" x="${n.x}" y="${LAYER_Y[l] + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${LAYER_CSS[l]}">${l}</text>
+                </g>`;
+            }).join("")}
+          </g>
+        `).join("")}
+        <g id="pkt2d" class="sim-2d-pkt" style="transform:translate(110px,238px)">
+          <rect id="pkt2dBg" x="-38" y="-17" width="76" height="34" rx="10" fill="#8b5cf6" stroke="#ffffff" stroke-width="2.5"/>
+          <text id="pkt2dTxt" x="0" y="4" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#ffffff">L7 DATA</text>
+        </g>
+      </svg>
+    `;
+
+    mount.querySelectorAll("[data-n2d]").forEach((g) => {
+      g.addEventListener("click", () => onSelectDevice(g.dataset.n2d));
+    });
+
+    const mapX = { pc: 110, sw1: 300, r1: 500, sw2: 700, srv: 890 };
+    return {
+      setTarget(st) {
+        const px = st.cable === 0 ? 205 : st.cable === 1 ? 400 : st.cable === 2 ? 600 : st.cable === 3 ? 795 : (mapX[st.node] || 500);
+        const py = LAYER_Y[st.layer] || 302;
+        const col = LAYER_CSS[st.layer] || "#3b82f6";
+        const pkt = document.getElementById("pkt2d");
+        const bg = document.getElementById("pkt2dBg");
+        const txt = document.getElementById("pkt2dTxt");
+        if (pkt) pkt.style.transform = `translate(${px}px, ${py}px)`;
+        if (bg) bg.setAttribute("fill", col);
+        if (txt) txt.textContent = `${st.layer} ${(st.headers || [st.layer])[0]}`;
+
+        NODES_2D.forEach((n) => {
+          const box = document.getElementById(`box2d-${n.key}`);
+          if (box) box.setAttribute("stroke-width", n.key === st.node ? "3.5" : "1.8");
+          ["L7", "L4", "L3", "L2", "L1"].forEach((l) => {
+            const p = document.getElementById(`p2d-${n.key}-${l}`);
+            const t = document.getElementById(`t2d-${n.key}-${l}`);
+            if (!p || !t) return;
+            const active = n.key === st.node && l === st.layer;
+            p.setAttribute("fill", active ? LAYER_CSS[l] : "rgba(15,23,42,0.85)");
+            t.setAttribute("fill", active ? "#ffffff" : LAYER_CSS[l]);
+          });
+        });
+
+        for (let i = 0; i < 4; i++) {
+          const line = document.getElementById(`c2d-${i}`);
+          if (line) {
+            line.setAttribute("stroke", i === st.cable ? "#ef4444" : "#38bdf8");
+            line.setAttribute("stroke-width", i === st.cable ? "6" : "4");
+          }
+        }
+      },
+      dispose() {}
+    };
+  }
+
   function initThreeScene(mountId, onSelectDevice) {
     const mount = document.getElementById(mountId);
     const labelLayer = document.getElementById("sim3dLabels");
@@ -461,9 +599,9 @@
     let camRadius = w < 700 ? 28 : 22.5;
     let camLookX = 0;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(1);
     mount.appendChild(renderer.domElement);
 
     const grid = new THREE.GridHelper(32, 24, 0x38bdf8, 0x1e3a5f);
@@ -504,9 +642,9 @@
     function makeDevice(key, x, colorHex, kind, labelY) {
       const g = new THREE.Group();
       g.position.set(x, 0, 0);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.3 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.25 });
-      const glowMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.85 });
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const trimMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const glowMat = new THREE.MeshLambertMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.75 });
 
       const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.2, 1.6), trimMat);
       base.position.y = 0.1;
@@ -628,6 +766,7 @@
       renderer.setSize(w, h);
       if (w < 680 && camRadius < 27) camRadius = 28;
       else if (w >= 900 && camRadius > 26) camRadius = 22.5;
+      needsRender = true;
     });
     ro.observe(mount);
 
@@ -643,6 +782,7 @@
       camPhi = Math.max(0.22, Math.min(1.35, camPhi - (e.clientY - lastY) * 0.006));
       lastX = e.clientX;
       lastY = e.clientY;
+      needsRender = true;
     });
     renderer.domElement.addEventListener("click", (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -673,15 +813,26 @@
       }
     }
 
-    let tClock = 0;
+    let rafId = null;
+    let needsRender = true;
+    let disposed = false;
+
+    function requestDraw() {
+      needsRender = true;
+    }
+
     function animate() {
-      requestAnimationFrame(animate);
+      if (disposed) return;
+      rafId = requestAnimationFrame(animate);
       if (document.hidden) return;
-      tClock += 0.04;
-      pktGroup.position.lerp(targetPos, 0.14);
-      pktGroup.rotation.y += 0.02;
-      pktShell.rotation.x -= 0.012;
-      haloRing.scale.setScalar(1 + Math.sin(tClock) * 0.07);
+      const dist = pktGroup.position.distanceTo(targetPos);
+      if (dist > 0.02) {
+        pktGroup.position.lerp(targetPos, 0.16);
+        pktGroup.rotation.y += 0.04;
+        needsRender = true;
+      }
+      if (!needsRender && !dragging) return;
+      needsRender = false;
       camera.position.x = camLookX + camRadius * Math.sin(camTheta) * Math.cos(camPhi);
       camera.position.y = camRadius * Math.sin(camPhi);
       camera.position.z = camRadius * Math.cos(camTheta) * Math.cos(camPhi);
@@ -717,11 +868,19 @@
           c.material.emissive.setHex(active ? 0xef4444 : 0x0284c7);
           c.material.emissiveIntensity = active ? 1.1 : 0.35;
         });
+        requestDraw();
       },
       setCamera(mode) {
         if (mode === "front") { camTheta = 0; camPhi = 0.44; camRadius = w < 700 ? 28 : 22.5; camLookX = 0; }
         else if (mode === "router") { camTheta = 0.35; camPhi = 0.38; camRadius = 9.2; camLookX = 0; }
         else if (mode === "top") { camTheta = 0; camPhi = 1.28; camRadius = 25; camLookX = 0; }
+        requestDraw();
+      },
+      dispose() {
+        disposed = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        ro.disconnect();
+        renderer.dispose();
       }
     };
   }
