@@ -26,6 +26,19 @@
       </div>
 
       <div id="studentTopologyMount"></div>
+
+      <section class="card mt-4">
+        <div class="card-header">
+          <h2 class="card-title">AI-2: AI Topology Advisor (Gợi ý thiết kế sơ đồ)</h2>
+          <span class="badge badge-primary">Mục 12 · Tùy chọn</span>
+        </div>
+        <p class="text-sm text-muted mb-3">Nhập nhu cầu mạng (ví dụ: <em>"Mạng văn phòng 8 máy và 1 server"</em> hoặc <em>"2 phòng ban tách nhánh"</em>) để nhận gợi ý thiết bị và lý do chọn.</p>
+        <div class="flex gap-2 flex-wrap mb-3">
+          <input id="aiTopoInput" class="form-control" style="flex:1;min-width:240px;" value="Mạng văn phòng 8 máy tính và 1 server nội bộ" />
+          <button type="button" class="btn btn-primary btn-sm" id="aiTopoBtn">Gợi ý cấu hình</button>
+        </div>
+        <div id="aiTopoOut"></div>
+      </section>
     </main>
   </div>
 
@@ -36,6 +49,19 @@
   <script>
     NetWizUI.renderHeaderAndSidebar({ activeRole: "student" });
     NetWizTopology.initTopologyEditor("studentTopologyMount", { isTeacher: false });
+    document.getElementById("aiTopoBtn").addEventListener("click", () => {
+      const q = document.getElementById("aiTopoInput").value.trim().toLowerCase();
+      const out = document.getElementById("aiTopoOut");
+      if (q.length < 5) {
+        out.innerHTML = `<div class="alert alert-danger text-sm">Không đủ ngữ cảnh. Vui lòng nhập rõ số lượng máy hoặc phòng ban.</div>`;
+        return;
+      }
+      let msg = "Khuyến nghị: Dùng 1 Switch 24 cổng (tầng 2) gom toàn bộ PC và Server để tránh xung đột miền đụng độ (không dùng Hub), nối lên 1 Router biên (192.168.10.1/24) làm Default Gateway ra Internet. Gán IP tĩnh cho Server (.10) và dải .21–.28 cho 8 PC.";
+      if (q.includes("2 phòng") || q.includes("nhánh") || q.includes("vlan")) {
+        msg = "Khuyến nghị: Dùng 2 Switch riêng cho Phòng A (192.168.10.0/24) và Phòng B (192.168.20.0/24), cùng nối về 1 Router trung tâm (R-Core) để định tuyến liên mạng và cô lập miền quảng bá giữa 2 phòng ban.";
+      }
+      out.innerHTML = `<div class="alert alert-success text-sm"><strong>Gợi ý từ AI Topology Advisor:</strong> ${msg}</div>`;
+    });
   </script>
 </body>
 </html>

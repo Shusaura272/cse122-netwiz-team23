@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetWiz — Phòng Lab Mạng Máy Tính Trực Quan (CSE122)</title>
+  <title>NetWiz — Hệ thống Học tập &amp; Giảng dạy Mạng máy tính (CSE122)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
@@ -16,78 +16,88 @@
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <span class="hero-badge"><span class="pulse-dot"></span> CSE122 · BTL-23 · Mạng máy tính</span>
-        <h1>Làm chủ Mạng máy tính trong Phòng Lab 3D Tương tác</h1>
-        <p>NetWiz biến các kiến thức ẩn của TCP/IP thành không gian trực quan: quan sát gói tin đóng gói 14 bước trên sân khấu 3D, kéo thả sơ đồ Switch/Router và chia Subnet 32-bit tức thì.</p>
+        <span class="hero-badge">CSE122 · BTL-23 · Môn Mạng máy tính</span>
+        <h1>Học Mạng máy tính bài bản, trực quan và dễ hiểu</h1>
+        <p>NetWiz kết hợp giáo trình lý thuyết 5 chương chuẩn đại học với 4 công cụ thực hành tương tác: mô phỏng luồng gói tin TCP/IP từng bước, vẽ sơ đồ tô pô SVG, chia Subnet 32-bit và luyện thẻ giao thức.</p>
         <div class="flex flex-wrap gap-2">
-          <a class="btn btn-primary btn-lg" href="pages/student/student-packet-sim.html">Mở Phòng Lab Gói tin 3D</a>
-          <a class="btn btn-secondary btn-lg" href="pages/student/student-lessons.html">Học lý thuyết 5 chương</a>
+          <a class="btn btn-primary btn-lg" href="pages/student/student-lessons.html?chapter=1">Bắt đầu học Chương 1</a>
+          <a class="btn btn-secondary btn-lg" href="pages/student/student-packet-sim.html">Mở Mô phỏng Gói tin</a>
         </div>
       </div>
 
       <div class="hero-preview-card">
         <div class="flex justify-between items-center mb-3">
-          <span class="fw-bold text-sm mono" style="color:var(--primary)">LIVE TOPOLOGY · LAN1 &lt;-&gt; LAN2</span>
-          <span class="badge badge-success">4 Vai trò · 24 Màn hình</span>
+          <span class="fw-bold text-sm mono" style="color:var(--primary)">Minh họa luồng gói tin TCP/IP</span>
+          <span class="badge badge-success">5 tầng · 14 bước</span>
         </div>
-        <svg viewBox="0 0 520 150" style="width:100%;height:auto;display:block;background:var(--surface-subtle);border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">
-          <line x1="80" y1="75" x2="260" y2="75" stroke="#3b82f6" stroke-width="3" stroke-dasharray="6 4"/>
-          <line x1="260" y1="75" x2="440" y2="75" stroke="#10b981" stroke-width="3" stroke-dasharray="6 4"/>
-          <circle r="7" fill="#38bdf8">
-            <animateMotion dur="3.4s" repeatCount="indefinite" path="M 80 75 L 260 75 L 440 75 L 260 75 Z" /></circle>
-          <g transform="translate(80,75)">
-            <rect x="-42" y="-28" width="84" height="56" rx="10" fill="rgba(15,23,42,0.9)" stroke="#3b82f6" stroke-width="2"/>
-            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="#f1f5f9">PC-01</text>
-            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="#93c5fd">192.168.1.10</text>
+        <svg viewBox="0 0 520 148" style="width:100%;height:auto;display:block;background:var(--surface);border-radius:12px;border:1px solid var(--border);margin-bottom:14px;">
+          <line x1="88" y1="74" x2="260" y2="74" stroke="#93c5fd" stroke-width="3" stroke-dasharray="6 4"/>
+          <line x1="260" y1="74" x2="432" y2="74" stroke="#6ee7b7" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle r="6.5" fill="#2563eb">
+            <animateMotion dur="3.8s" repeatCount="indefinite" path="M 88 74 L 260 74 L 432 74 L 260 74 Z" /></circle>
+          <g transform="translate(88,74)">
+            <rect x="-46" y="-28" width="92" height="56" rx="10" fill="var(--layer-trans-bg)" stroke="var(--layer-trans)" stroke-width="1.6"/>
+            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">PC-01</text>
+            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--layer-trans)">192.168.1.10</text>
           </g>
-          <g transform="translate(260,75)">
-            <rect x="-46" y="-28" width="92" height="56" rx="10" fill="rgba(15,23,42,0.9)" stroke="#10b981" stroke-width="2"/>
-            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="#f1f5f9">Router R1</text>
-            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="#6ee7b7">TTL 64 -&gt; 63</text>
+          <g transform="translate(260,74)">
+            <rect x="-50" y="-28" width="100" height="56" rx="10" fill="var(--layer-net-bg)" stroke="var(--layer-net)" stroke-width="1.6"/>
+            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">Router R1</text>
+            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--layer-net)">TTL 64 -&gt; 63</text>
           </g>
-          <g transform="translate(440,75)">
-            <rect x="-42" y="-28" width="84" height="56" rx="10" fill="rgba(15,23,42,0.9)" stroke="#8b5cf6" stroke-width="2"/>
-            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="#f1f5f9">WEB-SRV</text>
-            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="#c4b5fd">10.0.0.100</text>
+          <g transform="translate(432,74)">
+            <rect x="-46" y="-28" width="92" height="56" rx="10" fill="var(--layer-app-bg)" stroke="var(--layer-app)" stroke-width="1.6"/>
+            <text y="-2" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">WEB-SRV</text>
+            <text y="14" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--layer-app)">10.0.0.100</text>
           </g>
         </svg>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <a class="btn btn-primary" href="pages/student/student-dashboard.html" style="justify-content:space-between;"><span>Sinh viên — Phòng Lab 3D, Tô pô, Subnet, Flashcard</span><span class="mono">-&gt;</span></a>
-          <a class="btn btn-secondary" href="pages/teacher/teacher-dashboard.html" style="justify-content:space-between;"><span>Giảng viên — Học liệu, Tạo bài tập, Chấm bài</span><span class="mono">-&gt;</span></a>
-          <a class="btn btn-secondary" href="pages/admin/admin-dashboard.html" style="justify-content:space-between;"><span>Quản trị viên — Tài khoản, Thiết bị & 4 Chủ đề</span><span class="mono">-&gt;</span></a>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-secondary btn-sm" href="pages/student/student-dashboard.html">Vào Sinh viên</a>
+          <a class="btn btn-secondary btn-sm" href="pages/teacher/teacher-dashboard.html">Vào Giảng viên</a>
+          <a class="btn btn-secondary btn-sm" href="pages/admin/admin-dashboard.html">Vào Quản trị viên</a>
+          <a class="btn btn-outline btn-sm" href="pages/visitor/visitor-packet-preview.html">Xem trước Khách</a>
         </div>
       </div>
     </div>
   </section>
 
-  <main class="container" style="padding-top:16px;">
-    <div class="net-world-shell mb-4">
-      <div class="page-header">
-        <div>
-          <h2 class="page-title">4 Công cụ Truyền đạt Kiến thức Trực quan</h2>
-          <p class="page-subtitle">Kết hợp mô phỏng 3D kiểu TryHackMe và tương tác trực tiếp trên trình duyệt.</p>
-        </div>
-      </div>
-
-      <div class="grid-4" id="homeModulesGrid"></div>
+  <main class="container">
+    <div class="metrics-strip">
+      <div class="stat-card"><span class="stat-label">Giáo trình</span><span class="stat-value">5 Chương</span><span class="stat-meta">Chuẩn Kurose &amp; Ross / NetAcad</span></div>
+      <div class="stat-card"><span class="stat-label">Kiểm tra nhanh</span><span class="stat-value">15+ Câu hỏi</span><span class="stat-meta">Giải thích chi tiết từng đáp án</span></div>
+      <div class="stat-card"><span class="stat-label">Thực hành trực quan</span><span class="stat-value">4 Công cụ</span><span class="stat-meta">Gói tin, Tô pô, Subnet, Flashcard</span></div>
+      <div class="stat-card"><span class="stat-label">Phân quyền</span><span class="stat-value">4 Vai trò</span><span class="stat-meta">25 màn hình · CRUD Mock API</span></div>
     </div>
 
-    <section class="net-world-shell">
-      <div class="card-header">
-        <h2 class="card-title">Lộ trình 5 Chương môn Mạng máy tính</h2>
-        <span class="badge badge-primary">Mock API / db.json</span>
+    <section class="mb-4">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Lộ trình học 5 Chương</h2>
+          <p class="page-subtitle">Bấm vào từng chương để đọc lý thuyết đầy đủ, xem sơ đồ SVG minh họa và làm kiểm tra nhanh.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="pages/student/student-lessons.html">Xem toàn bộ giáo trình</a>
       </div>
       <div id="homeChaptersList" class="grid-3"></div>
+    </section>
+
+    <section class="mt-4">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">4 Công cụ Thực hành Trực quan</h2>
+          <p class="page-subtitle">Áp dụng ngay kiến thức vừa học vào các tình huống mạng máy tính thực tế.</p>
+        </div>
+      </div>
+      <div class="grid-4" id="homeModulesGrid"></div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container flex justify-between items-center flex-wrap gap-2">
-      <div><strong>NetWiz</strong> — BTL-23 CSE122 · Nhóm: Vũ Minh Phương (NT), Lưu Quốc Đạt, Lê Quang Minh.</div>
+      <div><strong>NetWiz</strong> — BTL-23 CSE122 · Nhóm: Vũ Minh Phương (Nhóm trưởng), Lưu Quốc Đạt, Lê Quang Minh.</div>
       <div class="flex gap-3">
-        <a href="pages/shared/login.html">Đăng nhập</a>
+        <a href="pages/student/student-lessons.html">Bài giảng</a>
         <a href="pages/visitor/visitor-topic-feedback.html">Góp ý chủ đề</a>
-        <a href="pages/shared/settings.html">Cài đặt 4 chủ đề</a>
+        <a href="pages/shared/login.html">Đăng nhập</a>
       </div>
     </div>
   </footer>
@@ -99,10 +109,10 @@
     NetWizUI.renderHeaderAndSidebar({ activeRole: "visitor" });
     const I = NetWizUI.icon;
     const mods = [
-      { ico: "activity", title: "Phòng Lab Gói tin 3D", desc: "14 bước đóng/mở header TCP/IP trên sân khấu Three.js xoay 360°, Terminal giả lập và bảng MAC/Routing.", href: "pages/student/student-packet-sim.html", cta: "Khởi chạy" },
-      { ico: "network", title: "Topology Editor SVG", desc: "Kéo thả PC, Switch, Router, Hub, Server; nối dây cáp, gán IP/MAC và phát hiện lỗi kết nối tự động.", href: "pages/student/student-topology-editor.html", cta: "Mở Studio" },
-      { ico: "calc", title: "Bảng tính Subnet 32-bit", desc: "Thanh kéo CIDR tức thì, 32 ô bit nhị phân phân màu Network/Host và nộp bài tập trực tuyến.", href: "pages/student/student-network-calculation.html", cta: "Tính Subnet" },
-      { ico: "book", title: "Flashcard & Đố nhanh", desc: "Thẻ lật 3D kính mờ ôn số cổng (HTTP 80, HTTPS 443, DNS 53, SSH 22...) kèm minigame 5 câu.", href: "pages/student/student-protocol-flashcards.html", cta: "Luyện tập" }
+      { ico: "activity", title: "Mô phỏng Luồng Gói Tin", desc: "14 bước đóng/mở header TCP/IP qua Switch & Router, có Terminal giả lập và bảng MAC/Routing.", href: "pages/student/student-packet-sim.html", cta: "Mở mô phỏng" },
+      { ico: "network", title: "Topology Editor SVG", desc: "Kéo thả PC, Switch, Router, Hub, Server; nối dây, cấu hình IP/MAC và kiểm tra lỗi kết nối.", href: "pages/student/student-topology-editor.html", cta: "Mở trình vẽ" },
+      { ico: "calc", title: "Bảng tính Subnet 32-bit", desc: "Thanh kéo CIDR, 32 ô bit nhị phân phân màu Network/Host, giải thích công thức và nộp bài.", href: "pages/student/student-network-calculation.html", cta: "Tính Subnet" },
+      { ico: "book", title: "Thẻ Giao thức & Đố nhanh", desc: "Flashcard lật 3D ôn số cổng (HTTP 80, HTTPS 443, DNS 53, SSH 22...) kèm minigame 5 câu.", href: "pages/student/student-protocol-flashcards.html", cta: "Luyện tập" }
     ];
     document.getElementById("homeModulesGrid").innerHTML = mods.map((m) => `
       <div class="card card-interactive">
@@ -110,21 +120,17 @@
         <h3 class="card-title mb-2">${m.title}</h3>
         <p class="text-sm text-muted mb-3">${m.desc}</p>
         <a class="btn btn-outline btn-sm" href="${m.href}">${m.cta}</a>
-      </div>
-    `).join("");
+      </div>`).join("");
 
     (async () => {
       const chapters = (await NetWizAPI.getAll("chapters")).filter((c) => c.status === "active");
       document.getElementById("homeChaptersList").innerHTML = chapters.map((c) => `
-        <a class="card card-interactive" href="pages/student/student-lessons.html?chapter=${c.order}" style="display:block;color:inherit;">
-          <div class="flex justify-between items-center mb-2">
+        <a class="card card-interactive" href="pages/student/student-lessons.html?chapter=${c.order}" style="display:block;color:inherit;"><div class="flex justify-between items-center mb-2">
             <span class="badge badge-primary">Chương ${c.order}</span>
             <span class="text-sm fw-bold" style="color:var(--primary)">Học ngay -&gt;</span>
           </div>
           <h4 style="margin:4px 0 6px;">${NetWizUI.escapeHtml(c.title)}</h4>
-          <p class="text-sm text-muted" style="margin:0;">${NetWizUI.escapeHtml(c.summary)}</p>
-        </a>
-      `).join("");
+          <p class="text-sm text-muted" style="margin:0;">${NetWizUI.escapeHtml(c.summary)}</p></a>`).join("");
     })();
   </script>
 </body>

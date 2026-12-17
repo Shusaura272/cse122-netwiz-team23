@@ -147,14 +147,24 @@
       e.preventDefault();
       const ex = exercises.find((x) => String(x.id) === exSelect.value);
       if (!ex) return;
-      const answerNetwork = document.getElementById("ansNetwork").value.trim();
-      const answerBroadcast = document.getElementById("ansBroadcast").value.trim();
-      const answerHosts = document.getElementById("ansHosts").value.trim();
+      const netEl = document.getElementById("ansNetwork");
+      const bcastEl = document.getElementById("ansBroadcast");
+      const hostsEl = document.getElementById("ansHosts");
+      const answerNetwork = netEl.value.trim();
+      const answerBroadcast = bcastEl.value.trim();
+      const answerHosts = hostsEl.value.trim();
       const notes = document.getElementById("ansNotes").value.trim();
-      if (!answerNetwork || !answerBroadcast || !answerHosts) {
-        window.NetWizUI.toast("Vui lòng điền đầy đủ các ô đáp án!", "warning");
-        return;
-      }
+
+      const setErr = (el, msg) => {
+        el.classList.toggle("is-invalid", !!msg);
+        let err = el.parentElement.querySelector(".form-error-msg");
+        if (!err) { err = document.createElement("div"); err.className = "form-error-msg"; el.parentElement.appendChild(err); }
+        err.textContent = msg || "";
+      };
+      setErr(netEl, !answerNetwork ? "Vui lòng nhập đáp án Network / KQ 1." : "");
+      setErr(bcastEl, !answerBroadcast ? "Vui lòng nhập đáp án Broadcast / KQ 2." : "");
+      setErr(hostsEl, !answerHosts ? "Vui lòng nhập Số Host / KQ 3." : "");
+      if (!answerNetwork || !answerBroadcast || !answerHosts) return;
       const user = window.NetWizUI.getCurrentUser();
       const ok = answerNetwork === ex.expectedNetwork && answerBroadcast === ex.expectedBroadcast && answerHosts === ex.expectedHosts;
       await window.NetWizAPI.create("submissions", {

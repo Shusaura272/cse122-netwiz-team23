@@ -151,8 +151,55 @@
 
     async function renderChapters() {
       const chapters = await window.NetWizAPI.getAll("chapters");
-      chapBody.innerHTML = chapters.map((c) => `<tr><td class="mono fw-bold">#${c.order}</td><td><strong>${window.NetWizUI.escapeHtml(c.title)}</strong><div class="text-sm text-muted">${window.NetWizUI.escapeHtml(c.summary)}</div></td><td>${window.NetWizUI.statusBadge(c.status)}</td></tr>`).join("");
+      chapBody.innerHTML = chapters.map((c) => `
+        <tr>
+          <td class="mono fw-bold">#${c.order}</td>
+          <td><strong>${window.NetWizUI.escapeHtml(c.title)}</strong><div class="text-sm text-muted">${window.NetWizUI.escapeHtml(c.summary)}</div></td>
+          <td>${window.NetWizUI.statusBadge(c.status)}</td>
+          <td><button type="button" class="btn btn-sm ${c.status === "active" ? "btn-secondary" : "btn-success"}" data-chap-toggle="${c.id}">${c.status === "active" ? "Lưu trữ" : "Khôi phục"}</button></td>
+        </tr>`).join("");
+      chapBody.querySelectorAll("[data-chap-toggle]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const c = chapters.find((x) => String(x.id) === btn.dataset.chapToggle);
+          await window.NetWizAPI.update("chapters", c.id, { status: c.status === "active" ? "archived" : "active" });
+          window.NetWizUI.toast("Đã cập nhật trạng thái chương học.", "info");
+          renderChapters();
+        });
+      });
     }
+
+    async function renderCourses() {
+      const courseBody = document.getElementById("courseTableBody");
+      if (!courseBody) return;
+      const courses = await window.NetWizAPI.getAll("courses");
+      courseBody.innerHTML = courses.map((c) => `
+        <tr>
+          <td class="mono fw-bold">${window.NetWizUI.escapeHtml(c.code)}</td>
+          <td><strong>${window.NetWizUI.escapeHtml(c.title)}</strong></td>
+          <td>${c.credits} TC</td>
+          <td>${window.NetWizUI.statusBadge(c.status)}</td>
+          <td><button type="button" class="btn btn-sm ${c.status === "active" ? "btn-danger" : "btn-success"}" data-crs-toggle="${c.id}">${c.status === "active" ? "Đóng khóa" : "Mở lại"}</button></td>
+        </tr>`).join("");
+      courseBody.querySelectorAll("[data-crs-toggle]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const c = courses.find((x) => String(x.id) === btn.dataset.crsToggle);
+          await window.NetWizAPI.update("courses", c.id, { status: c.status === "active" ? "closed" : "active" });
+          renderCourses();
+        });
+      });
+    }
+
+    document.getElementById("chapterForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("chapTitle").value.trim();
+      const summary = document.getElementById("chapSummary").value.trim();
+      if (!title) return;
+      const existing = await window.NetWizAPI.getAll("chapters");
+      await window.NetWizAPI.create("chapters", { courseId: 1, order: existing.length + 1, title, summary, status: "active" });
+      e.target.reset();
+      window.NetWizUI.toast("Đã thêm chương học mới.", "success");
+      renderChapters();
+    });
 
     devForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -169,6 +216,7 @@
     });
     renderDevices();
     renderChapters();
+    renderCourses();
   }
 
   window.NetWizAdmin = { initAdminDashboard, initAdminUsers, initAdminDeviceConfig };

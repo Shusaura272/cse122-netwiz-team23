@@ -48,7 +48,8 @@
             <button type="button" class="btn btn-outline btn-sm" id="topoCheckBtn">${I("check", "svg-ico-sm")} Kiểm tra lỗi</button>
             <button type="button" class="btn btn-secondary btn-sm" id="topoDraftBtn">Lưu nháp</button>
             <button type="button" class="btn btn-primary btn-sm" id="topoSaveBtn">${isTeacher ? "Lưu tô pô mẫu" : "Lưu sơ đồ"}</button>
-            <button type="button" class="btn btn-danger btn-sm" id="topoClearBtn">${I("trash", "svg-ico-sm")}</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="topoArchiveBtn" title="Lưu trữ sơ đồ">${I("archive", "svg-ico-sm")} Lưu trữ</button>
+            <button type="button" class="btn btn-danger btn-sm" id="topoClearBtn" title="Xóa trắng canvas">${I("trash", "svg-ico-sm")}</button>
           </div>
         </div>
 
@@ -125,11 +126,11 @@
 
         return `
           <g class="topo-node" data-node-id="${n.id}" transform="translate(${n.x}, ${n.y})" style="cursor:${linkMode ? "crosshair" : "grab"};">
-            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="rgba(15,23,42,0.88)" stroke="${stroke}" stroke-width="${sw}"/>
-            ${hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#ef4444"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : ""}
+            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="var(--stage-card)" stroke="${stroke}" stroke-width="${sw}"/>
+            ${hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#dc2626"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : ""}
             <g style="color:${meta.color}">${svgIconPath(n.type)}</g>
-            <text x="0" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#f1f5f9">${window.NetWizUI.escapeHtml(n.name)}</text>
-            <text x="0" y="28" text-anchor="middle" font-size="9" font-family="monospace" fill="#93c5fd">${window.NetWizUI.escapeHtml(n.ip || (meta.needsIp ? "Chưa có IP" : n.type))}</text>
+            <text x="0" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${window.NetWizUI.escapeHtml(n.name)}</text>
+            <text x="0" y="28" text-anchor="middle" font-size="9" font-family="monospace" fill="var(--text-muted)">${window.NetWizUI.escapeHtml(n.ip || (meta.needsIp ? "Chưa có IP" : n.type))}</text>
           </g>
         `;
       }).join("");
@@ -316,6 +317,12 @@
     document.getElementById("topoCheckBtn").addEventListener("click", validateTopology);
     document.getElementById("topoDraftBtn").addEventListener("click", () => saveTopology("draft"));
     document.getElementById("topoSaveBtn").addEventListener("click", () => saveTopology("saved"));
+    document.getElementById("topoArchiveBtn").addEventListener("click", async () => {
+      if (!currentTopoId) { window.NetWizUI.toast("Chưa chọn sơ đồ đã lưu để lưu trữ.", "warning"); return; }
+      await window.NetWizAPI.update("topologies", currentTopoId, { status: "archived" });
+      window.NetWizUI.toast("Đã chuyển sơ đồ sang trạng thái Lưu trữ.", "info");
+      loadTopologies();
+    });
     document.getElementById("topoClearBtn").addEventListener("click", () => {
       currentTopoId = null; nodes = []; links = []; selectedNodeId = null; nameInput.value = "Sơ đồ mới";
       validationBox.style.display = "none"; renderInspector(); renderCanvas();

@@ -73,16 +73,35 @@
         </div>
       </section>
 
+      <section class="card mb-4">
+        <div class="card-header">
+          <h2 class="card-title">Quản lý Chương trình học (Chapters — C/R/U/Lưu trữ)</h2>
+        </div>
+        <form id="chapterForm" class="toolbar mb-3">
+          <input id="chapTitle" class="form-control" style="flex:1;min-width:220px;" placeholder="Tên chương mới (VD: Chương 7: Bảo mật mạng cơ bản)" required />
+          <input id="chapSummary" class="form-control" style="flex:1;min-width:240px;" placeholder="Mô tả tóm tắt nội dung chương..." />
+          <button type="submit" class="btn btn-primary btn-sm">Thêm chương</button>
+        </form>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Thứ tự</th><th>Tên chương &amp; Nội dung</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="chapterTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title">Chương trình học môn Mạng máy tính</h2>
+          <h2 class="card-title">Danh sách Khóa học (Courses — Mở / Đóng)</h2>
         </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
-              <tr><th>Thứ tự</th><th>Tên chương & Nội dung</th><th>Trạng thái</th></tr>
+              <tr><th>Mã HP</th><th>Tên khóa học</th><th>Tín chỉ</th><th>Trạng thái</th><th>Thao tác</th></tr>
             </thead>
-            <tbody id="chapterTableBody"></tbody>
+            <tbody id="courseTableBody"></tbody>
           </table>
         </div>
       </section>
