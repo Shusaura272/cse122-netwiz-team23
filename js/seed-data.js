@@ -1,6 +1,3 @@
-/* ==========================================================================
-   NetWiz — Seed Data (mirrors db.json for LocalStorage fallback)
-   ========================================================================== */
 window.NETWIZ_SEED = {
   users: [
     { id: 1, name: "Vũ Minh Phương", email: "phuong.vm@netwiz.edu.vn", password: "123456", role: "student", studentCode: "SV2024001", className: "CSE122-K66", status: "active", avatar: "VP", createdAt: "2026-09-01T08:00:00Z", updatedAt: "2026-12-01T10:30:00Z" },

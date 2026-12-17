@@ -1,13 +1,12 @@
-/* ==========================================================================
-   NetWiz — Responsive Styles (Tablet & Mobile)
-   ========================================================================== */
-
-@media (max-width: 1120px) {
-  .grid-4 {
+@media (max-width: 1180px) {
+  .grid-4, .theme-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .thm-split {
+    grid-template-columns: 1fr;
+  }
   .topo-workspace {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: 204px 1fr;
   }
   .topo-inspector {
     grid-column: 1 / -1;
@@ -39,7 +38,7 @@
     transform: translateX(0);
   }
   .main-content {
-    padding: 18px 16px 40px;
+    padding: 18px 14px 44px;
   }
   .grid-3, .grid-2 {
     grid-template-columns: 1fr;
@@ -48,7 +47,10 @@
     grid-template-columns: 1fr;
   }
   .bar-row {
-    grid-template-columns: 110px 1fr 44px;
+    grid-template-columns: 112px 1fr 44px;
+  }
+  .phase-scrubber {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -61,23 +63,23 @@
   .role-switcher label {
     display: none;
   }
-  .grid-4 {
+  .grid-4, .theme-grid {
     grid-template-columns: 1fr;
   }
   .hero {
-    padding: 40px 16px;
+    padding: 36px 14px 28px;
   }
   .hero h1 {
-    font-size: 1.85rem;
+    font-size: 1.9rem;
   }
   .page-title {
     font-size: 1.35rem;
   }
-  .sim-svg {
-    height: 290px;
+  .sim-3d-wrap {
+    height: 300px;
   }
   .bit-cell {
-    width: 20px;
+    width: 19px;
     height: 24px;
     font-size: 0.72rem;
   }
