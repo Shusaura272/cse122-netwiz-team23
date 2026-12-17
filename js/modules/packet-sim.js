@@ -461,12 +461,12 @@
     let camRadius = w < 700 ? 28 : 22.5;
     let camLookX = 0;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     mount.appendChild(renderer.domElement);
 
-    const grid = new THREE.GridHelper(34, 34, 0x38bdf8, 0x1e3a5f);
+    const grid = new THREE.GridHelper(32, 24, 0x38bdf8, 0x1e3a5f);
     grid.position.y = -0.02;
     scene.add(grid);
 
@@ -655,31 +655,41 @@
       }
     });
 
-    function placePin(el, worldVec) {
+    const pinCache = new WeakMap();
+    function placePin(el, worldVec, offsetY) {
       if (!el) return;
       proj.copy(worldVec).project(camera);
-      if (proj.z > 1) { el.style.display = "none"; return; }
-      el.style.display = "block";
-      el.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
-      el.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
+      if (proj.z > 1) {
+        if (el.style.display !== "none") el.style.display = "none";
+        return;
+      }
+      if (el.style.display === "none") el.style.display = "block";
+      const px = Math.round((proj.x * 0.5 + 0.5) * w * 2) / 2;
+      const py = Math.round((-proj.y * 0.5 + 0.5) * h * 2) / 2;
+      const prev = pinCache.get(el);
+      if (!prev || prev.x !== px || prev.y !== py) {
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, ${offsetY})`;
+        pinCache.set(el, { x: px, y: py });
+      }
     }
 
     let tClock = 0;
     function animate() {
       requestAnimationFrame(animate);
-      tClock += 0.05;
-      pktGroup.position.lerp(targetPos, 0.12);
-      pktGroup.rotation.y += 0.025;
-      pktShell.rotation.x -= 0.015;
-      haloRing.scale.setScalar(1 + Math.sin(tClock) * 0.08);
+      if (document.hidden) return;
+      tClock += 0.04;
+      pktGroup.position.lerp(targetPos, 0.14);
+      pktGroup.rotation.y += 0.02;
+      pktShell.rotation.x -= 0.012;
+      haloRing.scale.setScalar(1 + Math.sin(tClock) * 0.07);
       camera.position.x = camLookX + camRadius * Math.sin(camTheta) * Math.cos(camPhi);
       camera.position.y = camRadius * Math.sin(camPhi);
       camera.position.z = camRadius * Math.cos(camTheta) * Math.cos(camPhi);
       camera.lookAt(camLookX, 1.15, 0);
       renderer.render(scene, camera);
 
-      Object.entries(deviceAnchors).forEach(([k, vec]) => placePin(pinEls[k], vec));
-      placePin(pktPin, pktGroup.position);
+      Object.entries(deviceAnchors).forEach(([k, vec]) => placePin(pinEls[k], vec, "-100%"));
+      placePin(pktPin, pktGroup.position, "-140%");
     }
     animate();
 
