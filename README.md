@@ -1,56 +1,89 @@
 # NetWiz — Hệ thống hỗ trợ giảng dạy và học tập môn Mạng máy tính
 
-> **Bài tập lớn (BTL-23) · Học phần: Phát triển Ứng dụng Web Cơ bản (CSE122)**  
-> **Loại sản phẩm:** Frontend nhiều trang, 4 vai trò (Khách, Sinh viên, Giảng viên, Quản trị viên), CRUD đầy đủ qua Mock API (`db.json` / JSON Server + LocalStorage fallback), Responsive + Dark/Light Mode.
+> **Đề tài:** BTL-23 · **Học phần:** Phát triển Ứng dụng Web Cơ bản (CSE122)  
+> **Phiên bản:** `v6.1.0` · **Giao diện mặc định:** NetWiz v2 Midnight Cyber (hỗ trợ 4 theme: `midnight`, `fiber`, `matrix`, `light`)  
+> **Live Demo (GitHub Pages):** https://shusaura272.github.io/cse122-netwiz-team23/  
+> **Thiết kế Figma:** https://www.figma.com/design/K1d7Bd6cJjXd4xnqfUzBCg  
+> **Tài liệu ôn bảo vệ & bản đồ code:** [docs/defense-guide.md](docs/defense-guide.md)
 
-## 1. Điểm nhấn truyền đạt kiến thức trực quan (Mục 11)
-1. **Mô phỏng Luồng Gói Tin Từng Bước (`student-packet-sim.html` & `visitor-packet-preview.html`)**:
-   - 14 bước trực quan hóa đóng gói (Encapsulation: L7 → L4 → L3 → L2 → L1), truyền qua Switch SW-1 (L2), Router R1 (mở L2, đọc L3, giảm TTL 64→63, đóng khung Ethernet mới với MAC mới, giữ nguyên IP), Switch SW-2 và mở gói (Decapsulation) tại Server.
-   - Hỗ trợ 4 kịch bản: **HTTP (:80)**, **HTTPS (:443)**, **DNS (UDP :53)**, **ICMP Ping (L3)**.
-   - Điều khiển đầy đủ: **Bước trước**, **Bước tiếp theo**, **Tự động chạy / Tạm dừng**, **Đặt lại**, chỉnh tốc độ và bấm trực tiếp vào bất kỳ bước nào trong Event List.
-   - Tích hợp **AI Packet Flow Narrator** (tùy chọn nâng cao Mục 12) có đầy đủ trạng thái xử lý và phương án dự phòng khi AI không chắc chắn.
-2. **Topology Editor Kéo–Thả SVG (`student-topology-editor.html` & `teacher-topology-builder.html`)**:
-   - Thêm & kéo thả PC, Switch, Router, Hub, Server; bật chế độ nối dây cáp; sửa Tên/IP/MAC; tự động phát hiện lỗi (chưa gán IP, trùng IP, thiết bị cô lập, dùng Hub).
-   - Hỗ trợ lưu nháp (`draft`) và lưu chính thức (`saved`).
-3. **Bảng tính Subnet 32-bit & Nộp bài tập (`student-network-calculation.html`)**:
-   - Tự động tính Network, Broadcast, Subnet Mask, dải Host và số host khả dụng, kèm bảng minh họa **32-bit nhị phân** tô màu rõ phần Network / phần Host và giải thích công thức từng bước.
-4. **Thẻ Giao thức 3D & Minigame Đố nhanh (`student-protocol-flashcards.html`)**:
-   - Flashcard lật 3D cho các giao thức & cổng phổ biến (HTTP 80, HTTPS 443, FTP 21, DNS 53, SSH 22, SMTP 25, DHCP 67/68, ICMP) kèm minigame trắc nghiệm 5 câu.
+---
 
-## 2. Cách chạy dự án
+## 1. Thành viên nhóm thực hiện
+| STT | Họ và tên | Vai trò | Màn hình / Hạng mục chính |
+|---|---|---|---|
+| 1 | **Vũ Minh Phương** | Nhóm trưởng (SV1) | Trang chủ, Xem mô phỏng mẫu, Góp ý chủ đề, Mô phỏng Luồng Gói Tin (AI-1), Topology Editor (AI-2) |
+| 2 | **Lưu Quốc Đạt** | Thành viên (SV2) | Dashboard SV, Bài giảng 5 Chương (25 bài, 40 quiz, 5 lab), Tính toán Subnet 32-bit, Thẻ Giao thức, Tô pô mẫu GV, Bài tập & Bài giảng, Chấm bài |
+| 3 | **Lê Quang Minh** | Thành viên (SV3) | Dashboard GV, Phân tích lớp, Dashboard Admin, Quản lý người dùng, Cấu hình Thiết bị / Chương / Khóa học / Giao thức, 8 màn hình Dùng chung |
 
-### Cách 1: Mở trực tiếp (Không cần cài đặt)
-Mở tệp `index.html` bằng trình duyệt (Chrome/Edge/Firefox). Hệ thống tự động sử dụng dữ liệu mẫu từ `js/seed-data.js` lưu vào `LocalStorage`, hỗ trợ CRUD đầy đủ.
+---
 
-### Cách 2: Chạy cùng JSON Server (Mock REST API thật)
+## 2. Điểm nhấn học thuật & tính năng chính
+- **25 màn hình HTML hoàn chỉnh** chia theo 4 vai trò (**Khách**, **Sinh viên**, **Giảng viên**, **Quản trị viên**) và nhóm dùng chung (`login`, `register`, `forgot-password`, `profile`, `settings`, `notifications`, `403`, `404`).
+- **Kho học liệu chuẩn 5 chương giáo trình (`student-lessons.html`):** **25 bài học** chi tiết, **40 câu hỏi trắc nghiệm** kiểm tra nhanh, **5 bài Lab thực hành** có hướng dẫn và **câu hỏi cổng (gate questions)** trong chế độ Lab.
+- **Mô phỏng Luồng Gói Tin Từng Bước + AI-1 Narrator (`student-packet-sim.html` & `visitor-packet-preview.html`):**
+  - 14 bước trực quan hóa Đóng gói (L7 → L1), chuyển mạch qua Switch L2, định tuyến tại Router R1 (giảm TTL `64 → 63`, đổi MAC mới, giữ nguyên IP) và Mở gói tại Server.
+  - 4 kịch bản **HTTP (:80)**, **HTTPS (:443)**, **DNS (UDP :53)**, **ICMP Ping (L3)**; chế độ 2D/3D, terminal mini và **AI-1 Packet Flow Narrator** lưu log vào `aiTutorLogs`.
+- **Topology Editor Kéo–Thả SVG + AI-2 Topology Advisor (`student-topology-editor.html` & `teacher-topology-builder.html`):**
+  - Kéo thả PC, Switch, Router, Hub, Server; nối/xóa dây cáp; kiểm tra lỗi IP trùng/thiếu/thiết bị cô lập; lưu nháp, lưu chính thức và lưu trữ.
+  - Tích hợp **AI-2 Topology Advisor** theo đủ luồng `Input → Validation → Processing → Result → Explanation → Accept / Edit / Reject → Save` (có cảnh báo quá tải 1 Switch khi `> 40 PC` và nút chuyển sang chế độ thủ công).
+- **Bảng tính Subnet 32-bit & Nộp bài tập (`student-network-calculation.html`):**
+  - Tính Network, Broadcast, Subnet Mask, dải Host, số host khả dụng kèm bảng **32-bit nhị phân** tô màu Network/Host theo thời gian thực.
+  - Sinh viên nộp bài có validate inline và **chỉnh sửa lại bài nộp khi đang ở trạng thái `pending`**.
+- **Thẻ Giao thức 3D & Minigame (`student-protocol-flashcards.html`):**
+  - Lật thẻ 3D ôn số cổng TCP/UDP/IP, bảng tra cứu nhanh, minigame 5 câu, đầy đủ trạng thái `loading / empty / error`.
+- **CRUD đầy đủ trên 12 thực thể (`db.json`):** Người dùng, Khóa học (`courses`), Chương học (`chapters`), Bài giảng (`lessons`), Thiết bị mẫu (`devices`), Giao thức (`protocols`), Tô pô (`topologies`), Bài tập (`exercises`), Bài nộp (`submissions`), Góp ý (`feedbacks`), Thông báo (`notifications`), Nhật ký AI (`aiTutorLogs`).
+
+---
+
+## 3. Cách chạy dự án
+
+### Cách 1: Mở trực tiếp bằng trình duyệt (Không cần cài đặt)
+Mở tệp `index.html` trực tiếp (hoặc qua Live Server / GitHub Pages). Hệ thống tự động nạp dữ liệu mẫu từ `js/seed-data.js` vào `LocalStorage` và hoạt động đầy đủ CRUD.
+
+### Cách 2: Chạy cùng JSON Server (Mock REST API tại cổng 3000)
 ```bash
 # Terminal 1: Khởi chạy JSON Server đọc db.json ở cổng 3000
 npx json-server --watch db.json --port 3000
 
-# Terminal 2: Chạy static web server (ví dụ Live Server hoặc Python)
+# Terminal 2: Khởi chạy static web server
 python -m http.server 8080
 ```
-Sau đó truy cập `http://localhost:8080`. `js/api.js` sẽ tự động phát hiện JSON Server tại `http://localhost:3000` và đồng bộ dữ liệu thật với `db.json`.
+Truy cập `http://localhost:8080`. `js/api.js` sẽ tự động phát hiện JSON Server tại `http://localhost:3000` và đồng bộ dữ liệu thật với `db.json` (tự fallback sang `LocalStorage` nếu JSON Server chưa bật).
 
-## 3. Tài khoản demo
-Mật khẩu chung: `123456` (hoặc dùng hộp chọn **Vai trò** trên thanh điều hướng trên cùng):
+---
+
+## 4. Tài khoản demo
+Mật khẩu chung: `123456` (hoặc dùng hộp chuyển **Vai trò** ngay trên thanh topbar):
 - **Sinh viên:** `phuong.vm@netwiz.edu.vn`
 - **Giảng viên:** `hung.pd@netwiz.edu.vn`
 - **Quản trị viên:** `admin@netwiz.edu.vn`
 
-## 4. Cấu trúc thư mục
-```
+---
+
+## 5. Cấu trúc thư mục
+```text
 netwiz/
 ├── index.html
 ├── db.json
 ├── README.md
+├── .gitignore
+├── assets/
+│   ├── images/
+│   ├── icons/
+│   └── data/
+├── design/
+│   ├── figma-link.txt
+│   ├── mockup-board.html
+│   └── mockups/
+│       ├── README.md
+│       ├── packet-sim-mockup.svg
+│       └── topology-editor-mockup.svg
 ├── docs/
 │   ├── project-proposal.md
 │   ├── screen-list.md
 │   ├── team-assignment.md
-│   └── ai-usage-report.md
-├── design/
-│   └── figma-link.txt
+│   ├── ai-usage-report.md
+│   └── defense-guide.md
 ├── css/
 │   ├── style.css
 │   └── responsive.css
@@ -58,7 +91,13 @@ netwiz/
 │   ├── seed-data.js
 │   ├── api.js
 │   ├── main.js
+│   ├── data/
+│   │   ├── ch1-2.js
+│   │   ├── ch3-4.js
+│   │   ├── ch5.js
+│   │   └── tlu-extras.js
 │   └── modules/
+│       ├── lessons.js
 │       ├── packet-sim.js
 │       ├── topology.js
 │       ├── subnet-calc.js
@@ -69,8 +108,32 @@ netwiz/
 │       └── visitor-pages.js
 └── pages/
     ├── visitor/
+    │   ├── visitor-packet-preview.html
+    │   └── visitor-topic-feedback.html
     ├── student/
+    │   ├── student-dashboard.html
+    │   ├── student-lessons.html
+    │   ├── student-packet-sim.html
+    │   ├── student-topology-editor.html
+    │   ├── student-network-calculation.html
+    │   └── student-protocol-flashcards.html
     ├── teacher/
+    │   ├── teacher-dashboard.html
+    │   ├── teacher-topology-builder.html
+    │   ├── teacher-exercise-build.html
+    │   ├── teacher-grading.html
+    │   └── teacher-class-analysis.html
     ├── admin/
+    │   ├── admin-dashboard.html
+    │   ├── admin-user-management.html
+    │   └── admin-device-config.html
     └── shared/
+        ├── login.html
+        ├── register.html
+        ├── forgot-password.html
+        ├── profile.html
+        ├── settings.html
+        ├── notifications.html
+        ├── 403.html
+        └── 404.html
 ```

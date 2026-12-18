@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720">
+  <rect width="1200" height="720" fill="#0b1120"/>
+  <rect x="0" y="0" width="1200" height="58" fill="#0f172a"/>
+  <line x1="0" y1="58" x2="1200" y2="58" stroke="#1e293b" stroke-width="1"/>
+  <rect x="24" y="15" width="28" height="28" rx="7" fill="#0ea5e9"/>
+  <text x="64" y="35" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="700">NetWiz — Packet Flow Simulation (14 Bước + AI-1 Narrator)</text>
+
+  <rect x="24" y="76" width="1152" height="296" rx="12" fill="#070e1d" stroke="#1e293b"/>
+  <rect x="40" y="92" width="160" height="30" rx="6" fill="#1e293b"/>
+  <text x="120" y="111" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="12">HTTP GET (TCP :80)</text>
+  <rect x="920" y="92" width="76" height="30" rx="6" fill="#0284c7"/>
+  <text x="958" y="111" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12">8 / 14</text>
+  <rect x="1008" y="92" width="72" height="30" rx="6" fill="#2563eb"/>
+  <text x="1044" y="111" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="12">Phát</text>
+  <rect x="1090" y="92" width="70" height="30" rx="6" fill="#1e293b"/>
+  <text x="1125" y="111" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-size="12">2D / 3D</text>
+
+  <line x1="160" y1="245" x2="1040" y2="245" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="600" cy="195" r="16" fill="#10b981"/>
+  <text x="600" y="170" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11" font-weight="700">L3 Packet · TTL 64→63</text>
+
+  <rect x="100" y="218" width="110" height="60" rx="10" fill="#162032" stroke="#3b82f6" stroke-width="2"/>
+  <text x="155" y="246" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">PC-01</text>
+  <text x="155" y="264" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">192.168.1.10</text>
+
+  <rect x="320" y="218" width="110" height="60" rx="10" fill="#162032" stroke="#f59e0b" stroke-width="2"/>
+  <text x="375" y="246" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">SW-1</text>
+  <text x="375" y="264" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Switch L2</text>
+
+  <rect x="545" y="218" width="110" height="60" rx="10" fill="#162032" stroke="#10b981" stroke-width="2.5"/>
+  <text x="600" y="246" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Router R1</text>
+  <text x="600" y="264" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10">Routing L3</text>
+
+  <rect x="770" y="218" width="110" height="60" rx="10" fill="#162032" stroke="#f59e0b" stroke-width="2"/>
+  <text x="825" y="246" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">SW-2</text>
+  <text x="825" y="264" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">Switch L2</text>
+
+  <rect x="990" y="218" width="110" height="60" rx="10" fill="#162032" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="1045" y="246" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">WEB-SRV</text>
+  <text x="1045" y="264" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">10.0.0.100</text>
+
+  <rect x="24" y="392" width="564" height="304" rx="12" fill="#111c33" stroke="#1e293b"/>
+  <text x="44" y="424" fill="#f8fafc" font-family="sans-serif" font-size="15" font-weight="700">Cấu trúc Phong bì PDU (Đóng / Mở gói)</text>
+  <rect x="44" y="446" width="110" height="44" rx="8" fill="#10b981"/>
+  <text x="99" y="473" text-anchor="middle" fill="#042f2e" font-family="monospace" font-size="13" font-weight="700">L3 IPv4</text>
+  <rect x="166" y="446" width="110" height="44" rx="8" fill="#3b82f6"/>
+  <text x="221" y="473" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">L4 TCP</text>
+  <rect x="288" y="446" width="130" height="44" rx="8" fill="#8b5cf6"/>
+  <text x="353" y="473" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="13" font-weight="700">L7 HTTP</text>
+  <text x="44" y="530" fill="#cbd5e1" font-family="monospace" font-size="12">Src IP: 192.168.1.10  →  Dst IP: 10.0.0.100 (Giữ nguyên)</text>
+  <text x="44" y="558" fill="#38bdf8" font-family="monospace" font-size="12">TTL: 64 → 63  |  Cổng ra: Gi0/1 (LAN 2)</text>
+  <text x="44" y="586" fill="#f59e0b" font-family="monospace" font-size="12">MAC đổi mới ở Bước 9: CC:02 → DD:01 (WEB-SRV)</text>
+
+  <rect x="612" y="392" width="564" height="304" rx="12" fill="#111c33" stroke="#0ea5e9"/>
+  <text x="632" y="424" fill="#38bdf8" font-family="sans-serif" font-size="15" font-weight="700">AI-1 Packet Flow Narrator &amp; Chế độ Lab</text>
+  <rect x="632" y="446" width="524" height="96" rx="8" fill="#0b1120" stroke="#334155"/>
+  <text x="648" y="474" fill="#e2e8f0" font-family="sans-serif" font-size="13">Router R1 mở khung Ethernet (L2), đọc địa chỉ IP đích 10.0.0.100</text>
+  <text x="648" y="498" fill="#e2e8f0" font-family="sans-serif" font-size="13">trong bảng định tuyến, giảm TTL từ 64 xuống 63 rồi đóng khung</text>
+  <text x="648" y="522" fill="#34d399" font-family="sans-serif" font-size="13">Ethernet mới với MAC nguồn CC:02 và MAC đích DD:01.</text>
+  <rect x="632" y="564" width="524" height="106" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <text x="648" y="592" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="700">Câu hỏi cổng Lab (Gate Question)</text>
+  <text x="648" y="618" fill="#cbd5e1" font-family="sans-serif" font-size="12">Khi gói tin đi qua Router R1, trường nào giữ nguyên và trường nào đổi?</text>
+  <rect x="648" y="632" width="240" height="26" rx="6" fill="#10b981"/>
+  <text x="768" y="649" text-anchor="middle" fill="#042f2e" font-family="sans-serif" font-size="11" font-weight="700">IP giữ nguyên · MAC đổi mới</text>
+</svg>
