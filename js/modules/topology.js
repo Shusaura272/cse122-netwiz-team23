@@ -44,6 +44,7 @@
             </select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn btn-outline btn-sm" id="topoAiToggleBtn">${I("sparkles", "svg-ico-sm")} AI-2: Gợi ý tô pô</button>
             <button type="button" class="btn btn-secondary btn-sm" id="topoLinkModeBtn">${I("link", "svg-ico-sm")} Nối dây: TẮT</button>
             <button type="button" class="btn btn-outline btn-sm" id="topoCheckBtn">${I("check", "svg-ico-sm")} Kiểm tra lỗi</button>
             <button type="button" class="btn btn-secondary btn-sm" id="topoDraftBtn">Lưu nháp</button>
@@ -52,6 +53,41 @@
             <button type="button" class="btn btn-danger btn-sm" id="topoClearBtn" title="Xóa trắng canvas">${I("trash", "svg-ico-sm")}</button>
           </div>
         </div>
+
+        <section class="card mb-3" id="topoAiPanel" style="display:none;">
+          <div class="card-header">
+            <h3 class="card-title">${I("sparkles", "svg-ico-sm")} AI-2 Topology Advisor — Tư vấn thiết kế tô pô mạng</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="topoAiCloseBtn">Đóng</button>
+          </div>
+          <p class="text-sm text-muted mb-3">Nhập quy mô mạng cần triển khai. AI-2 sẽ đề xuất sơ đồ thiết bị, chia subnet hợp lý và giải thích lý do chọn từng tầng OSI trước khi bạn quyết định áp dụng lên canvas.</p>
+          <form id="topoAiForm" novalidate>
+            <div class="grid-4 mb-3">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="aiPcCount">Số lượng PC (1–48)</label>
+                <input id="aiPcCount" type="number" min="1" max="48" value="8" class="form-control mono" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="aiSrvCount">Số lượng Server (0–5)</label>
+                <input id="aiSrvCount" type="number" min="0" max="5" value="1" class="form-control mono" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="aiDeptCount">Số phòng ban / Subnet (1–4)</label>
+                <input id="aiDeptCount" type="number" min="1" max="4" value="1" class="form-control mono" required />
+              </div>
+              <div class="form-group flex items-end" style="margin-bottom:0;">
+                <label class="flex items-center gap-2 text-sm" style="cursor:pointer;padding:10px 0;">
+                  <input id="aiNeedInternet" type="checkbox" checked />
+                  <span>Cần kết nối Internet</span>
+                </label>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary btn-sm" id="topoAiRunBtn">${I("sparkles", "svg-ico-sm")} Phân tích &amp; Gợi ý tô pô</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="topoAiManualTopBtn">Dùng thủ công</button>
+            </div>
+          </form>
+          <div id="topoAiOutput" class="mt-3" style="display:none;"></div>
+        </section>
 
         <div id="topoValidationBox" style="display:none;"></div>
 
@@ -100,6 +136,269 @@
     const linkBtn = document.getElementById("topoLinkModeBtn");
     const modeBadge = document.getElementById("topoModeBadge");
     const validationBox = document.getElementById("topoValidationBox");
+    const aiPanel = document.getElementById("topoAiPanel");
+    const aiOutput = document.getElementById("topoAiOutput");
+    let lastAiProposal = null;
+
+    function chooseSubnetPrefix(hostCount) {
+      const needed = Math.max(2, hostCount + 2);
+      for (let bits = 2; bits <= 8; bits++) {
+        if (Math.pow(2, bits) - 2 >= needed) return 32 - bits;
+      }
+      return 24;
+    }
+
+    function buildAiProposal(pcCount, srvCount, deptCount, needInternet) {
+      const genNodes = [];
+      const genLinks = [];
+      const needsRouter = needInternet || deptCount > 1 || srvCount > 0;
+      const prefix = chooseSubnetPrefix(Math.ceil(pcCount / deptCount));
+      const uncertain = pcCount > 40 && deptCount === 1;
+      let macSeq = 1;
+      const nextMac = (p) => `${p}:00:00:00:${String(macSeq++).padStart(2, "0")}`;
+
+      let routerId = null;
+      if (needsRouter) {
+        routerId = "ai_r1";
+        genNodes.push({
+          id: routerId,
+          type: "Router",
+          name: needInternet ? "R-Edge" : "R-Core",
+          ip: "192.168.10.1",
+          mac: nextMac("CC:10"),
+          x: srvCount > 0 ? 485 : 590,
+          y: 245
+        });
+      }
+
+      const deptY = deptCount === 1 ? [245]
+        : deptCount === 2 ? [145, 345]
+        : deptCount === 3 ? [95, 245, 395]
+        : [75, 190, 305, 420];
+
+      const switchIds = [];
+      for (let d = 0; d < deptCount; d++) {
+        const swId = `ai_sw${d + 1}`;
+        switchIds.push(swId);
+        genNodes.push({
+          id: swId,
+          type: "Switch",
+          name: deptCount === 1 ? "SW-LAN1" : `SW-PB${d + 1}`,
+          ip: "",
+          mac: nextMac("BB:10"),
+          x: 295,
+          y: deptY[d]
+        });
+        if (routerId) genLinks.push({ from: swId, to: routerId });
+      }
+
+      const basePerDept = Math.floor(pcCount / deptCount);
+      const rem = pcCount % deptCount;
+      for (let d = 0; d < deptCount; d++) {
+        const countInDept = basePerDept + (d < rem ? 1 : 0);
+        const visiblePcs = deptCount === 1 ? Math.min(countInDept, 4) : (deptCount === 2 ? Math.min(countInDept, 2) : 1);
+        const subnetOctet = (d + 1) * 10;
+        for (let p = 0; p < visiblePcs; p++) {
+          const pcId = `ai_pc_${d + 1}_${p + 1}`;
+          let yPos = deptY[d];
+          if (deptCount === 1) {
+            const ys = visiblePcs === 1 ? [245] : visiblePcs === 2 ? [155, 335] : visiblePcs === 3 ? [110, 245, 380] : [80, 190, 300, 410];
+            yPos = ys[p];
+          } else if (deptCount === 2 && visiblePcs === 2) {
+            yPos = deptY[d] + (p === 0 ? -48 : 48);
+          }
+          const isGrouped = p === visiblePcs - 1 && countInDept > visiblePcs;
+          const label = deptCount === 1
+            ? (isGrouped ? `PC-${p + 1}..${countInDept}` : `PC-0${p + 1}`)
+            : (isGrouped ? `PB${d + 1}-PC1..${countInDept}` : `PB${d + 1}-PC${p + 1}`);
+          genNodes.push({
+            id: pcId,
+            type: "PC",
+            name: label,
+            ip: `192.168.${subnetOctet}.${10 + p}`,
+            mac: nextMac("AA:10"),
+            x: 112,
+            y: Math.max(48, Math.min(448, yPos))
+          });
+          genLinks.push({ from: pcId, to: switchIds[d] });
+        }
+      }
+
+      if (srvCount > 0) {
+        const srvYs = srvCount === 1 ? [245]
+          : srvCount === 2 ? [155, 335]
+          : srvCount === 3 ? [100, 245, 390]
+          : srvCount === 4 ? [75, 190, 305, 420]
+          : [58, 152, 245, 338, 432];
+        const srvAnchor = routerId || switchIds[0];
+        for (let s = 0; s < srvCount; s++) {
+          const sId = `ai_srv${s + 1}`;
+          genNodes.push({
+            id: sId,
+            type: "Server",
+            name: srvCount === 1 ? "SRV-Main" : `SRV-0${s + 1}`,
+            ip: routerId ? `10.0.0.${100 + s}` : `192.168.10.${100 + s}`,
+            mac: nextMac("DD:10"),
+            x: 685,
+            y: srvYs[s]
+          });
+          genLinks.push({ from: srvAnchor, to: sId });
+        }
+      }
+
+      const topoName = `AI-2: ${pcCount} PC · ${srvCount} Server · ${deptCount} phòng ban`;
+      const reasons = [
+        `Dùng <strong>${deptCount} Switch L2</strong> thay cho Hub L1 để tách miền xung đột (collision domain) và chuyển mạch theo bảng MAC.`,
+        needsRouter
+          ? `Bố trí <strong>Router L3 (${needInternet ? "R-Edge" : "R-Core"})</strong> để định tuyến giữa ${deptCount} phòng ban${srvCount > 0 ? ", vùng Server (10.0.0.0/24)" : ""}${needInternet ? " và cổng NAT ra Internet" : ""}.`
+          : "Không cần Router vì tất cả máy trạm nằm trong cùng một mạng LAN nội bộ không kết nối Internet.",
+        `Gợi ý chia dải IPv4 mỗi phòng ban với tiền tố <code>/${prefix}</code> (<code>192.168.10.0/${prefix}</code>${deptCount > 1 ? ` đến <code>192.168.${deptCount * 10}.0/${prefix}</code>` : ""}) đủ cho ${Math.ceil(pcCount / deptCount)} PC/phòng ban và dự phòng mở rộng.`,
+        pcCount > (deptCount === 1 ? 4 : deptCount * 2)
+          ? `Canvas hiển thị các nút PC đại diện (${genNodes.filter((n) => n.type === "PC").length} nút) cho tổng cộng ${pcCount} PC thực tế để giữ sơ đồ gọn gàng, không chồng chéo.`
+          : `Hiển thị đầy đủ từng thiết bị trên canvas (${genNodes.length} thiết bị, ${genLinks.length} liên kết).`
+      ];
+
+      return { topoName, nodes: genNodes, links: genLinks, reasons, uncertain, pcCount, srvCount, deptCount, needInternet, prefix };
+    }
+
+    async function logAiAdvisor(promptText, responseText, confidence) {
+      try {
+        const user = window.NetWizUI.getCurrentUser();
+        await window.NetWizAPI.create("aiTutorLogs", {
+          userId: user.id || 1,
+          feature: "AI-2 Topology Advisor",
+          prompt: promptText,
+          response: responseText,
+          confidence
+        });
+      } catch {}
+    }
+
+    function renderAiFailure(message, focusId) {
+      aiOutput.style.display = "block";
+      aiOutput.innerHTML = `
+        <div class="alert alert-danger">
+          <strong>Không thể tạo gợi ý tô pô:</strong> ${message}
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-ai-act="edit">Chỉnh sửa</button>
+            <button type="button" class="btn btn-primary btn-sm" data-ai-act="retry">Thử lại</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ai-act="dismiss">Bỏ qua</button>
+            <button type="button" class="btn btn-outline btn-sm" data-ai-act="manual">Dùng thủ công</button>
+            <button type="button" class="btn btn-danger btn-sm" data-ai-act="report">Báo cáo</button>
+          </div>
+        </div>
+      `;
+      bindAiActionButtons(focusId, message);
+    }
+
+    function bindAiActionButtons(focusId, reportDetail) {
+      aiOutput.querySelectorAll("[data-ai-act]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const act = btn.dataset.aiAct;
+          if (act === "edit") {
+            const target = document.getElementById(focusId || "aiPcCount");
+            if (target) { target.focus(); target.select(); }
+          } else if (act === "retry") {
+            runAiAdvisor();
+          } else if (act === "dismiss") {
+            aiOutput.style.display = "none";
+            aiOutput.innerHTML = "";
+          } else if (act === "manual") {
+            aiPanel.style.display = "none";
+            window.NetWizUI.toast("Đã chuyển sang chế độ thủ công: bấm thiết bị ở cột trái để tự vẽ tô pô.", "info");
+          } else if (act === "report") {
+            await logAiAdvisor("Báo cáo sự cố AI-2 Topology Advisor", reportDetail || "Người dùng báo cáo kết quả AI-2 chưa phù hợp.", "low");
+            window.NetWizUI.toast("Đã ghi nhận báo cáo AI-2 vào nhật ký hệ thống.", "info");
+          } else if (act === "accept" || act === "accept-save") {
+            if (!lastAiProposal) return;
+            currentTopoId = null;
+            nameInput.value = lastAiProposal.topoName;
+            nodes = JSON.parse(JSON.stringify(lastAiProposal.nodes));
+            links = JSON.parse(JSON.stringify(lastAiProposal.links));
+            selectedNodeId = null;
+            validationBox.style.display = "none";
+            renderInspector();
+            renderCanvas();
+            await logAiAdvisor(
+              `AI-2 gợi ý: ${lastAiProposal.pcCount} PC, ${lastAiProposal.srvCount} Server, ${lastAiProposal.deptCount} phòng ban, Internet=${lastAiProposal.needInternet ? "Có" : "Không"}`,
+              `Đã chấp nhận sơ đồ ${nodes.length} thiết bị · ${links.length} liên kết (subnet /${lastAiProposal.prefix}).`,
+              lastAiProposal.uncertain ? "medium" : "high"
+            );
+            if (act === "accept-save") {
+              await saveTopology("saved");
+              aiPanel.style.display = "none";
+            } else {
+              window.NetWizUI.toast("Đã áp dụng sơ đồ AI-2 lên canvas. Bạn có thể chỉnh sửa thêm rồi bấm Lưu sơ đồ.", "success");
+            }
+          } else if (act === "reject") {
+            lastAiProposal = null;
+            aiOutput.style.display = "none";
+            aiOutput.innerHTML = "";
+            window.NetWizUI.toast("Đã từ chối gợi ý AI-2, giữ nguyên sơ đồ hiện tại.", "info");
+          }
+        });
+      });
+    }
+
+    function runAiAdvisor() {
+      const pcRaw = document.getElementById("aiPcCount").value.trim();
+      const srvRaw = document.getElementById("aiSrvCount").value.trim();
+      const deptRaw = document.getElementById("aiDeptCount").value.trim();
+      const needInternet = document.getElementById("aiNeedInternet").checked;
+
+      if (!pcRaw || !srvRaw || !deptRaw) {
+        renderAiFailure("Vui lòng nhập đầy đủ số lượng PC, Server và số phòng ban.", !pcRaw ? "aiPcCount" : !srvRaw ? "aiSrvCount" : "aiDeptCount");
+        return;
+      }
+      const pcCount = Number(pcRaw);
+      const srvCount = Number(srvRaw);
+      const deptCount = Number(deptRaw);
+      if (!Number.isInteger(pcCount) || pcCount < 1 || pcCount > 48) {
+        renderAiFailure("Số lượng PC phải là số nguyên trong khoảng 1–48.", "aiPcCount");
+        return;
+      }
+      if (!Number.isInteger(srvCount) || srvCount < 0 || srvCount > 5) {
+        renderAiFailure("Số lượng Server phải là số nguyên trong khoảng 0–5.", "aiSrvCount");
+        return;
+      }
+      if (!Number.isInteger(deptCount) || deptCount < 1 || deptCount > 4) {
+        renderAiFailure("Số phòng ban / Subnet phải là số nguyên trong khoảng 1–4.", "aiDeptCount");
+        return;
+      }
+
+      aiOutput.style.display = "block";
+      window.NetWizUI.renderLoading(aiOutput, "AI-2 đang phân tích quy mô mạng, tính chia subnet và bố trí thiết bị...");
+
+      setTimeout(() => {
+        const proposal = buildAiProposal(pcCount, srvCount, deptCount, needInternet);
+        lastAiProposal = proposal;
+        const warnBanner = proposal.uncertain
+          ? `<div class="alert alert-warning mb-2"><strong>Cảnh báo độ tin cậy trung bình:</strong> Bạn nhập <strong>${pcCount} PC</strong> nhưng chỉ dùng <strong>1 phòng ban / 1 Switch</strong>. Miền broadcast có thể quá tải và vượt số cổng một Switch 24 cổng chuẩn. Khuyên tăng số phòng ban lên 2–4 hoặc tinh chỉnh thủ công sau khi áp dụng.</div>`
+          : "";
+        aiOutput.innerHTML = `
+          ${warnBanner}
+          <div class="alert ${proposal.uncertain ? "alert-info" : "alert-success"}">
+            <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+              <strong>Đề xuất: ${window.NetWizUI.escapeHtml(proposal.topoName)}</strong>
+              <span class="badge ${proposal.uncertain ? "badge-warning" : "badge-success"}">${proposal.uncertain ? "Cần xem lại chia nhánh" : "Độ tin cậy cao"}</span>
+            </div>
+            <div class="text-sm mb-2">Dự kiến tạo <strong>${proposal.nodes.length} thiết bị</strong> và <strong>${proposal.links.length} liên kết</strong> trên canvas (Subnet đề xuất: <code>/${proposal.prefix}</code>).</div>
+            <ul style="margin:6px 0 10px 18px;" class="text-sm">
+              ${proposal.reasons.map((r) => `<li>${r}</li>`).join("")}
+            </ul>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary btn-sm" data-ai-act="accept">Chấp nhận lên Canvas</button>
+              <button type="button" class="btn btn-success btn-sm" data-ai-act="accept-save">Chấp nhận &amp; Lưu ngay</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ai-act="edit">Chỉnh sửa</button>
+              <button type="button" class="btn btn-danger btn-sm" data-ai-act="reject">Từ chối</button>
+              <button type="button" class="btn btn-outline btn-sm" data-ai-act="manual">Dùng thủ công</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-ai-act="report">Báo cáo</button>
+            </div>
+          </div>
+        `;
+        bindAiActionButtons("aiDeptCount", `Phản hồi đề xuất AI-2 (${proposal.topoName})`);
+      }, 600);
+    }
 
     function renderCanvas() {
       document.getElementById("topoCanvasMeta").textContent = `${nodes.length} thiết bị · ${links.length} liên kết`;
@@ -248,11 +547,19 @@
     }
 
     async function loadTopologies(selectId = null) {
-      topologies = await window.NetWizAPI.getAll("topologies");
-      loadSelect.innerHTML = `<option value="">-- Tạo mới / Chọn sơ đồ mẫu --</option>` +
-        topologies.map((t) => `<option value="${t.id}">${t.isTemplate ? "[Mẫu] " : ""}${window.NetWizUI.escapeHtml(t.name)} (${t.status === "draft" ? "Nháp" : "Đã lưu"})</option>`).join("");
-      const target = selectId ? topologies.find((t) => String(t.id) === String(selectId)) : topologies[0];
-      if (target) { loadSelect.value = target.id; applyTopology(target); }
+      loadSelect.innerHTML = `<option value="">Đang tải danh sách sơ đồ...</option>`;
+      try {
+        topologies = await window.NetWizAPI.getAll("topologies");
+        loadSelect.innerHTML = `<option value="">-- Tạo mới / Chọn sơ đồ mẫu --</option>` +
+          topologies.map((t) => `<option value="${t.id}">${t.isTemplate ? "[Mẫu] " : ""}${window.NetWizUI.escapeHtml(t.name)} (${t.status === "draft" ? "Nháp" : t.status === "archived" ? "Lưu trữ" : "Đã lưu"})</option>`).join("");
+        const target = selectId ? topologies.find((t) => String(t.id) === String(selectId)) : topologies[0];
+        if (target) { loadSelect.value = target.id; applyTopology(target); }
+        else { nodes = []; links = []; renderInspector(); renderCanvas(); }
+      } catch {
+        loadSelect.innerHTML = `<option value="">Lỗi tải sơ đồ</option>`;
+        validationBox.style.display = "block";
+        window.NetWizUI.renderError(validationBox, () => loadTopologies(selectId), "Không thể tải danh sách sơ đồ tô pô.");
+      }
     }
 
     function applyTopology(t) {
@@ -313,6 +620,22 @@
     loadSelect.addEventListener("change", (e) => {
       const t = topologies.find((x) => String(x.id) === e.target.value);
       if (t) applyTopology(t);
+    });
+    document.getElementById("topoAiToggleBtn").addEventListener("click", () => {
+      const opening = aiPanel.style.display === "none";
+      aiPanel.style.display = opening ? "block" : "none";
+      if (opening) document.getElementById("aiPcCount")?.focus();
+    });
+    document.getElementById("topoAiCloseBtn").addEventListener("click", () => {
+      aiPanel.style.display = "none";
+    });
+    document.getElementById("topoAiManualTopBtn").addEventListener("click", () => {
+      aiPanel.style.display = "none";
+      window.NetWizUI.toast("Đã chuyển sang chế độ thủ công: chọn thiết bị bên trái để tự vẽ.", "info");
+    });
+    document.getElementById("topoAiForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runAiAdvisor();
     });
     document.getElementById("topoCheckBtn").addEventListener("click", validateTopology);
     document.getElementById("topoDraftBtn").addEventListener("click", () => saveTopology("draft"));

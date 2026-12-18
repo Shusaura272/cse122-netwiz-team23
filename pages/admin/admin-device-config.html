@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../css/style.css?v=7" />
-  <link rel="stylesheet" href="../../css/responsive.css?v=7" />
+  <link rel="stylesheet" href="../../css/style.css?v=8" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=8" />
 </head>
 <body>
   <header class="topbar" id="appTopbar"></header>
@@ -55,7 +55,10 @@
               </div>
             </div>
           </div>
-          <button type="submit" class="btn btn-primary">Lưu thiết bị mẫu</button>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary" id="devSubmitBtn">Lưu thiết bị mẫu</button>
+            <button type="button" class="btn btn-secondary" id="devCancelBtn" style="display:none;">Hủy sửa</button>
+          </div>
         </form>
       </section>
 
@@ -80,7 +83,8 @@
         <form id="chapterForm" class="toolbar mb-3">
           <input id="chapTitle" class="form-control" style="flex:1;min-width:220px;" placeholder="Tên chương mới (VD: Chương 7: Bảo mật mạng cơ bản)" required />
           <input id="chapSummary" class="form-control" style="flex:1;min-width:240px;" placeholder="Mô tả tóm tắt nội dung chương..." />
-          <button type="submit" class="btn btn-primary btn-sm">Thêm chương</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="chapSubmitBtn">Thêm chương</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chapCancelBtn" style="display:none;">Hủy</button>
         </form>
         <div class="table-wrap">
           <table class="data-table">
@@ -92,10 +96,17 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card mb-4">
         <div class="card-header">
-          <h2 class="card-title">Danh sách Khóa học (Courses — Mở / Đóng)</h2>
+          <h2 class="card-title">Quản lý Khóa học (Courses — C/R/U/Mở–Đóng)</h2>
         </div>
+        <form id="courseForm" class="toolbar mb-3">
+          <input id="crsCode" class="form-control mono" style="width:130px;" placeholder="Mã HP (CSE205)" required />
+          <input id="crsTitle" class="form-control" style="flex:1;min-width:200px;" placeholder="Tên khóa học..." required />
+          <input id="crsCredits" type="number" min="1" max="6" value="3" class="form-control" style="width:90px;" />
+          <button type="submit" class="btn btn-primary btn-sm" id="crsSubmitBtn">Thêm khóa học</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="crsCancelBtn" style="display:none;">Hủy</button>
+        </form>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -105,13 +116,66 @@
           </table>
         </div>
       </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Quản lý Giao thức &amp; Số cổng (Protocols — C/R/U/Vô hiệu hóa)</h2>
+        </div>
+        <form id="protocolForm" class="mb-3">
+          <div class="grid-4">
+            <div class="form-group">
+              <label class="form-label" for="protoName">Tên giao thức *</label>
+              <input id="protoName" class="form-control" placeholder="VD: SNMP" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="protoPort">Số cổng (Port) *</label>
+              <input id="protoPort" class="form-control mono" placeholder="VD: 161 / 162" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="protoTransport">Tầng giao vận</label>
+              <select id="protoTransport" class="form-select">
+                <option value="TCP">TCP</option>
+                <option value="UDP">UDP</option>
+                <option value="UDP/TCP">UDP/TCP</option>
+                <option value="IP">IP (L3)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="protoLayer">Tầng OSI</label>
+              <input id="protoLayer" class="form-control" value="Application (L7)" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="protoDesc">Mô tả công dụng *</label>
+              <input id="protoDesc" class="form-control" placeholder="VD: Giám sát thiết bị mạng qua MIB/OID..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="protoExample">Ví dụ gói tin / lệnh</label>
+              <input id="protoExample" class="form-control mono" placeholder="VD: snmpwalk -v2c -c public 192.168.1.1" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm" id="protoSubmitBtn">Thêm giao thức</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="protoCancelBtn" style="display:none;">Hủy sửa</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Giao thức</th><th>Số cổng</th><th>Giao vận</th><th>Tầng</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="protocolTableBody"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
-  <script src="../../js/seed-data.js?v=7"></script>
-  <script src="../../js/api.js?v=7"></script>
-  <script src="../../js/main.js?v=7"></script>
-  <script src="../../js/modules/admin-pages.js?v=7"></script>
+  <script src="../../js/seed-data.js?v=8"></script>
+  <script src="../../js/api.js?v=8"></script>
+  <script src="../../js/main.js?v=8"></script>
+  <script src="../../js/modules/admin-pages.js?v=8"></script>
   <script>
     NetWizUI.renderHeaderAndSidebar({ activeRole: "admin" });
     NetWizAdmin.initAdminDeviceConfig();

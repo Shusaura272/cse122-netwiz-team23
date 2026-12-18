@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../css/style.css?v=7" />
-  <link rel="stylesheet" href="../../css/responsive.css?v=7" />
+  <link rel="stylesheet" href="../../css/style.css?v=8" />
+  <link rel="stylesheet" href="../../css/responsive.css?v=8" />
 </head>
 <body>
   <header class="topbar" id="appTopbar"></header>
@@ -79,7 +79,10 @@
             <label class="form-label" for="ansNotes">Trình bày cách làm</label>
             <textarea id="ansNotes" class="form-textarea" rows="2" placeholder="Ghi lại cách bạn tính bước nhảy, số bit host..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Nộp bài tập</button>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary" id="subSubmitBtn">Nộp bài tập</button>
+            <button type="button" class="btn btn-secondary" id="subCancelEditBtn" style="display:none;">Hủy chỉnh sửa</button>
+          </div>
         </form>
       </section>
 
@@ -87,17 +90,17 @@
         <div class="card-header"><h2 class="card-title">Lịch sử bài nộp của tôi</h2></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Bài tập</th><th>Network / KQ1</th><th>Broadcast / KQ2</th><th>Hosts / KQ3</th><th>Trạng thái & Điểm</th><th>Nhận xét GV</th></tr></thead>
+            <thead><tr><th>Bài tập</th><th>Network / KQ1</th><th>Broadcast / KQ2</th><th>Hosts / KQ3</th><th>Trạng thái &amp; Điểm</th><th>Nhận xét GV</th><th>Thao tác</th></tr></thead>
             <tbody id="submissionHistoryBody"></tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
-  <script src="../../js/seed-data.js?v=7"></script>
-  <script src="../../js/api.js?v=7"></script>
-  <script src="../../js/main.js?v=7"></script>
-  <script src="../../js/modules/subnet-calc.js?v=7"></script>
+  <script src="../../js/seed-data.js?v=8"></script>
+  <script src="../../js/api.js?v=8"></script>
+  <script src="../../js/main.js?v=8"></script>
+  <script src="../../js/modules/subnet-calc.js?v=8"></script>
   <script>
     NetWizUI.renderHeaderAndSidebar({ activeRole: "student" });
     NetWizSubnet.initSubnetPage();
