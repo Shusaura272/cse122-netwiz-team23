@@ -122,39 +122,85 @@
     const lesBody = document.getElementById("lessonListBody");
     const lesForm = document.getElementById("lessonBuildForm");
     if (lesBody && lesForm) {
+      let editingLessonId = null;
+      const lesSubmitBtn = document.getElementById("lesSubmitBtn");
+      const lesCancelBtn = document.getElementById("lesCancelBtn");
+
+      function resetLessonForm() {
+        editingLessonId = null;
+        lesForm.reset();
+        document.getElementById("lesDuration").value = "25 phút";
+        if (lesSubmitBtn) lesSubmitBtn.textContent = "Thêm bài giảng";
+        if (lesCancelBtn) lesCancelBtn.style.display = "none";
+      }
+
+      lesCancelBtn?.addEventListener("click", resetLessonForm);
+
       async function renderLessons() {
-        const list = await window.NetWizAPI.getAll("lessons");
-        lesBody.innerHTML = list.length
-          ? list.map((l) => `
-            <tr>
-              <td><strong>${window.NetWizUI.escapeHtml(l.title)}</strong></td>
-              <td>Chương ${l.chapterId}</td>
-              <td>${window.NetWizUI.escapeHtml(l.duration || "20 phút")}</td>
-              <td>${window.NetWizUI.statusBadge(l.status)}</td>
-              <td><button type="button" class="btn btn-sm ${l.status === "published" ? "btn-secondary" : "btn-success"}" data-les-toggle="${l.id}">${l.status === "published" ? "Lưu trữ" : "Xuất bản"}</button></td>
-            </tr>`).join("")
-          : `<tr><td colspan="5"><div class="state-box">Chưa có bài giảng nào.</div></td></tr>`;
-        lesBody.querySelectorAll("[data-les-toggle]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const l = list.find((x) => String(x.id) === btn.dataset.lesToggle);
-            await window.NetWizAPI.update("lessons", l.id, { status: l.status === "published" ? "archived" : "published" });
-            renderLessons();
+        lesBody.innerHTML = `<tr><td colspan="5"><div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải danh sách bài giảng...</div></div></td></tr>`;
+        try {
+          const list = await window.NetWizAPI.getAll("lessons");
+          lesBody.innerHTML = list.length
+            ? list.map((l) => `
+              <tr>
+                <td><strong>${window.NetWizUI.escapeHtml(l.title)}</strong></td>
+                <td>Chương ${l.chapterId}</td>
+                <td>${window.NetWizUI.escapeHtml(l.duration || "20 phút")}</td>
+                <td>${window.NetWizUI.statusBadge(l.status)}</td>
+                <td>
+                  <div class="flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-secondary btn-sm" data-les-edit="${l.id}">Sửa</button>
+                    <button type="button" class="btn btn-sm ${l.status === "published" ? "btn-secondary" : "btn-success"}" data-les-toggle="${l.id}">${l.status === "published" ? "Lưu trữ" : "Xuất bản"}</button>
+                  </div>
+                </td>
+              </tr>`).join("")
+            : `<tr><td colspan="5"><div class="state-box">Chưa có bài giảng nào.</div></td></tr>`;
+
+          lesBody.querySelectorAll("[data-les-edit]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const l = list.find((x) => String(x.id) === btn.dataset.lesEdit);
+              if (!l) return;
+              editingLessonId = l.id;
+              document.getElementById("lesTitle").value = l.title || "";
+              document.getElementById("lesChapter").value = String(l.chapterId || 1);
+              document.getElementById("lesDuration").value = l.duration || "20 phút";
+              if (lesSubmitBtn) lesSubmitBtn.textContent = "Cập nhật bài giảng";
+              if (lesCancelBtn) lesCancelBtn.style.display = "inline-flex";
+              lesForm.scrollIntoView({ behavior: "smooth", block: "center" });
+            });
           });
-        });
+
+          lesBody.querySelectorAll("[data-les-toggle]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const l = list.find((x) => String(x.id) === btn.dataset.lesToggle);
+              if (!l) return;
+              await window.NetWizAPI.update("lessons", l.id, { status: l.status === "published" ? "archived" : "published" });
+              window.NetWizUI.toast("Đã cập nhật trạng thái bài giảng.", "info");
+              renderLessons();
+            });
+          });
+        } catch {
+          lesBody.innerHTML = `<tr><td colspan="5"><div class="alert alert-danger flex justify-between items-center"><span>Không thể tải danh sách bài giảng.</span><button type="button" class="btn btn-danger btn-sm" id="retryLesBtn">Thử lại</button></div></td></tr>`;
+          document.getElementById("retryLesBtn")?.addEventListener("click", renderLessons);
+        }
       }
       lesForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const title = document.getElementById("lesTitle").value.trim();
-        if (!title) return;
-        await window.NetWizAPI.create("lessons", {
+        if (!title) { window.NetWizUI.toast("Vui lòng nhập tiêu đề bài giảng!", "warning"); return; }
+        const payload = {
           chapterId: Number(document.getElementById("lesChapter").value) || 1,
           title,
-          duration: document.getElementById("lesDuration").value.trim() || "20 phút",
-          type: "reading",
-          status: "published"
-        });
-        lesForm.reset();
-        window.NetWizUI.toast("Đã thêm bài giảng mới.", "success");
+          duration: document.getElementById("lesDuration").value.trim() || "20 phút"
+        };
+        if (editingLessonId) {
+          await window.NetWizAPI.update("lessons", editingLessonId, payload);
+          window.NetWizUI.toast("Đã cập nhật bài giảng.", "success");
+        } else {
+          await window.NetWizAPI.create("lessons", { ...payload, type: "reading", status: "published" });
+          window.NetWizUI.toast("Đã thêm bài giảng mới.", "success");
+        }
+        resetLessonForm();
         renderLessons();
       });
       renderLessons();

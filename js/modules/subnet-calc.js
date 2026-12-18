@@ -127,20 +127,58 @@
     exSelect.addEventListener("change", updateSelectedExercise);
     updateSelectedExercise();
 
+    let editingSubId = null;
+    const subSubmitBtn = document.getElementById("subSubmitBtn");
+    const subCancelEditBtn = document.getElementById("subCancelEditBtn");
+
+    function resetSubmissionEdit() {
+      editingSubId = null;
+      submitForm.reset();
+      if (subSubmitBtn) subSubmitBtn.textContent = "Nộp bài tập";
+      if (subCancelEditBtn) subCancelEditBtn.style.display = "none";
+    }
+    subCancelEditBtn?.addEventListener("click", resetSubmissionEdit);
+
     async function renderSubmissions() {
-      const user = window.NetWizUI.getCurrentUser();
-      const mine = (await window.NetWizAPI.getAll("submissions")).filter((s) => s.studentId === user.id || user.role !== "student").reverse();
-      subHistoryBody.innerHTML = mine.length
-        ? mine.map((s) => `
-          <tr>
-            <td><strong>${window.NetWizUI.escapeHtml(s.exerciseTitle)}</strong></td>
-            <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerNetwork)}</td>
-            <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerBroadcast)}</td>
-            <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerHosts)}</td>
-            <td>${window.NetWizUI.statusBadge(s.status)} ${s.score !== null && s.score !== undefined ? `<strong>(${s.score}đ)</strong>` : ""}</td>
-            <td class="text-sm text-muted">${window.NetWizUI.escapeHtml(s.feedback || "Đang chờ nhận xét")}</td>
-          </tr>`).join("")
-        : `<tr><td colspan="6"><div class="state-box">Chưa có bài nộp nào.</div></td></tr>`;
+      subHistoryBody.innerHTML = `<tr><td colspan="7"><div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải lịch sử bài nộp...</div></div></td></tr>`;
+      try {
+        const user = window.NetWizUI.getCurrentUser();
+        const mine = (await window.NetWizAPI.getAll("submissions")).filter((s) => s.studentId === user.id || user.role !== "student").reverse();
+        subHistoryBody.innerHTML = mine.length
+          ? mine.map((s) => `
+            <tr>
+              <td><strong>${window.NetWizUI.escapeHtml(s.exerciseTitle)}</strong></td>
+              <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerNetwork)}</td>
+              <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerBroadcast)}</td>
+              <td class="mono text-sm">${window.NetWizUI.escapeHtml(s.answerHosts)}</td>
+              <td>${window.NetWizUI.statusBadge(s.status)} ${s.score !== null && s.score !== undefined ? `<strong>(${s.score}đ)</strong>` : ""}</td>
+              <td class="text-sm text-muted">${window.NetWizUI.escapeHtml(s.feedback || "Đang chờ nhận xét")}</td>
+              <td>${s.status === "pending" ? `<button type="button" class="btn btn-secondary btn-sm" data-sub-edit="${s.id}">Sửa</button>` : `<span class="text-sm text-muted">Đã chốt</span>`}</td>
+            </tr>`).join("")
+          : `<tr><td colspan="7"><div class="state-box">Chưa có bài nộp nào.</div></td></tr>`;
+
+        subHistoryBody.querySelectorAll("[data-sub-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sub = mine.find((x) => String(x.id) === btn.dataset.subEdit);
+            if (!sub || sub.status !== "pending") return;
+            editingSubId = sub.id;
+            if (exercises.some((ex) => String(ex.id) === String(sub.exerciseId))) {
+              exSelect.value = String(sub.exerciseId);
+              updateSelectedExercise();
+            }
+            document.getElementById("ansNetwork").value = sub.answerNetwork || "";
+            document.getElementById("ansBroadcast").value = sub.answerBroadcast || "";
+            document.getElementById("ansHosts").value = sub.answerHosts || "";
+            document.getElementById("ansNotes").value = sub.notes || "";
+            if (subSubmitBtn) subSubmitBtn.textContent = "Cập nhật bài nộp";
+            if (subCancelEditBtn) subCancelEditBtn.style.display = "inline-flex";
+            submitForm.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+      } catch {
+        subHistoryBody.innerHTML = `<tr><td colspan="7"><div class="alert alert-danger flex justify-between items-center"><span>Không thể tải lịch sử bài nộp.</span><button type="button" class="btn btn-danger btn-sm" id="retrySubBtn">Thử lại</button></div></td></tr>`;
+        document.getElementById("retrySubBtn")?.addEventListener("click", renderSubmissions);
+      }
     }
 
     submitForm.addEventListener("submit", async (e) => {
@@ -167,13 +205,23 @@
       if (!answerNetwork || !answerBroadcast || !answerHosts) return;
       const user = window.NetWizUI.getCurrentUser();
       const ok = answerNetwork === ex.expectedNetwork && answerBroadcast === ex.expectedBroadcast && answerHosts === ex.expectedHosts;
-      await window.NetWizAPI.create("submissions", {
-        exerciseId: ex.id, studentId: user.id, studentName: user.name, exerciseTitle: ex.title,
-        answerNetwork, answerBroadcast, answerHosts, notes, score: null, status: "pending",
-        feedback: ok ? "Sơ kiểm: Khớp đáp án chuẩn. Chờ giảng viên xác nhận." : "Đã nộp bài, chờ giảng viên chấm."
-      });
-      submitForm.reset();
-      window.NetWizUI.toast(ok ? "Nộp bài thành công! Đáp án khớp chuẩn." : "Đã nộp bài thành công!", "success");
+      const feedback = ok ? "Sơ kiểm: Khớp đáp án chuẩn. Chờ giảng viên xác nhận." : "Đã nộp bài, chờ giảng viên chấm.";
+
+      if (editingSubId) {
+        await window.NetWizAPI.update("submissions", editingSubId, {
+          exerciseId: ex.id, exerciseTitle: ex.title,
+          answerNetwork, answerBroadcast, answerHosts, notes, feedback
+        });
+        resetSubmissionEdit();
+        window.NetWizUI.toast(ok ? "Đã cập nhật bài nộp! Đáp án khớp chuẩn." : "Đã cập nhật bài nộp thành công!", "success");
+      } else {
+        await window.NetWizAPI.create("submissions", {
+          exerciseId: ex.id, studentId: user.id, studentName: user.name, exerciseTitle: ex.title,
+          answerNetwork, answerBroadcast, answerHosts, notes, score: null, status: "pending", feedback
+        });
+        submitForm.reset();
+        window.NetWizUI.toast(ok ? "Nộp bài thành công! Đáp án khớp chuẩn." : "Đã nộp bài thành công!", "success");
+      }
       renderSubmissions();
     });
     renderSubmissions();

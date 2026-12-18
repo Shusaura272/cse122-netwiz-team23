@@ -1,0 +1,18 @@
+{
+  "name": "Mạng văn phòng mẫu 8 PC + 1 Server",
+  "protocol": "HTTP",
+  "subnet": "192.168.10.0/28",
+  "nodes": [
+    { "id": "n1", "type": "PC", "name": "PC-01", "ip": "192.168.10.10", "mac": "AA:10:00:00:00:01", "x": 112, "y": 140 },
+    { "id": "n2", "type": "PC", "name": "PC-02..8", "ip": "192.168.10.11", "mac": "AA:10:00:00:00:02", "x": 112, "y": 320 },
+    { "id": "n3", "type": "Switch", "name": "SW-LAN1", "ip": "", "mac": "BB:10:00:00:00:01", "x": 300, "y": 230 },
+    { "id": "n4", "type": "Router", "name": "R-Edge", "ip": "192.168.10.1", "mac": "CC:10:00:00:00:01", "x": 490, "y": 230 },
+    { "id": "n5", "type": "Server", "name": "SRV-Main", "ip": "10.0.0.100", "mac": "DD:10:00:00:00:01", "x": 685, "y": 230 }
+  ],
+  "links": [
+    { "from": "n1", "to": "n3" },
+    { "from": "n2", "to": "n3" },
+    { "from": "n3", "to": "n4" },
+    { "from": "n4", "to": "n5" }
+  ]
+}
