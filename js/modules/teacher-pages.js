@@ -35,56 +35,62 @@
     let editingId = null;
 
     async function renderTable() {
-      const all = await window.NetWizAPI.getAll("exercises");
-      const q = (searchEl.value || "").toLowerCase();
-      const tf = typeFilter.value;
-      const list = all.filter((e) => (!q || e.title.toLowerCase().includes(q) || e.prompt.toLowerCase().includes(q)) && (tf === "ALL" || e.type === tf));
+      tbody.innerHTML = `<tr><td colspan="6"><div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải danh sách bài tập...</div></div></td></tr>`;
+      try {
+        const all = await window.NetWizAPI.getAll("exercises");
+        const q = (searchEl.value || "").toLowerCase();
+        const tf = typeFilter.value;
+        const list = all.filter((e) => (!q || e.title.toLowerCase().includes(q) || e.prompt.toLowerCase().includes(q)) && (tf === "ALL" || e.type === tf));
 
-      tbody.innerHTML = list.length
-        ? list.map((e) => `
-          <tr>
-            <td><strong>${window.NetWizUI.escapeHtml(e.title)}</strong><div class="text-sm text-muted mono">${window.NetWizUI.escapeHtml(e.sampleInput)}</div></td>
-            <td><span class="badge badge-neutral">${e.type}</span></td>
-            <td>${e.difficulty}</td>
-            <td class="mono fw-bold">${e.points}đ</td>
-            <td>${window.NetWizUI.statusBadge(e.status)}</td>
-            <td>
-              <div class="flex gap-2">
-                <button type="button" class="btn btn-secondary btn-sm" data-edit="${e.id}">Sửa</button>
-                <button type="button" class="btn ${e.status === "active" ? "btn-danger" : "btn-success"} btn-sm" data-toggle="${e.id}">${e.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button>
-              </div>
-            </td>
-          </tr>`).join("")
-        : `<tr><td colspan="6"><div class="state-box">Không tìm thấy bài tập phù hợp.</div></td></tr>`;
+        tbody.innerHTML = list.length
+          ? list.map((e) => `
+            <tr>
+              <td><strong>${window.NetWizUI.escapeHtml(e.title)}</strong><div class="text-sm text-muted mono">${window.NetWizUI.escapeHtml(e.sampleInput)}</div></td>
+              <td><span class="badge badge-neutral">${e.type}</span></td>
+              <td>${e.difficulty}</td>
+              <td class="mono fw-bold">${e.points}đ</td>
+              <td>${window.NetWizUI.statusBadge(e.status)}</td>
+              <td>
+                <div class="flex gap-2">
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit="${e.id}">Sửa</button>
+                  <button type="button" class="btn ${e.status === "active" ? "btn-danger" : "btn-success"} btn-sm" data-toggle="${e.id}">${e.status === "active" ? "Vô hiệu hóa" : "Kích hoạt"}</button>
+                </div>
+              </td>
+            </tr>`).join("")
+          : `<tr><td colspan="6"><div class="state-box">Không tìm thấy bài tập phù hợp.</div></td></tr>`;
 
-      tbody.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const ex = all.find((x) => String(x.id) === btn.dataset.edit);
-          if (!ex) return;
-          editingId = ex.id;
-          document.getElementById("exTitle").value = ex.title;
-          document.getElementById("exType").value = ex.type;
-          document.getElementById("exDifficulty").value = ex.difficulty;
-          document.getElementById("exPoints").value = ex.points;
-          document.getElementById("exSample").value = ex.sampleInput;
-          document.getElementById("exPrompt").value = ex.prompt;
-          document.getElementById("exExpNet").value = ex.expectedNetwork;
-          document.getElementById("exExpBcast").value = ex.expectedBroadcast;
-          document.getElementById("exExpHosts").value = ex.expectedHosts;
-          document.getElementById("exSubmitBtn").textContent = "Cập nhật bài tập";
-          window.scrollTo({ top: 0, behavior: "smooth" });
+        tbody.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ex = all.find((x) => String(x.id) === btn.dataset.edit);
+            if (!ex) return;
+            editingId = ex.id;
+            document.getElementById("exTitle").value = ex.title;
+            document.getElementById("exType").value = ex.type;
+            document.getElementById("exDifficulty").value = ex.difficulty;
+            document.getElementById("exPoints").value = ex.points;
+            document.getElementById("exSample").value = ex.sampleInput;
+            document.getElementById("exPrompt").value = ex.prompt;
+            document.getElementById("exExpNet").value = ex.expectedNetwork;
+            document.getElementById("exExpBcast").value = ex.expectedBroadcast;
+            document.getElementById("exExpHosts").value = ex.expectedHosts;
+            document.getElementById("exSubmitBtn").textContent = "Cập nhật bài tập";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
         });
-      });
 
-      tbody.querySelectorAll("[data-toggle]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const ex = all.find((x) => String(x.id) === btn.dataset.toggle);
-          if (!ex) return;
-          await window.NetWizAPI.update("exercises", ex.id, { status: ex.status === "active" ? "disabled" : "active" });
-          window.NetWizUI.toast(`Đã cập nhật trạng thái "${ex.title}"`, "info");
-          renderTable();
+        tbody.querySelectorAll("[data-toggle]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ex = all.find((x) => String(x.id) === btn.dataset.toggle);
+            if (!ex) return;
+            await window.NetWizAPI.update("exercises", ex.id, { status: ex.status === "active" ? "disabled" : "active" });
+            window.NetWizUI.toast(`Đã cập nhật trạng thái "${ex.title}"`, "info");
+            renderTable();
+          });
         });
-      });
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-danger flex justify-between items-center"><span>Không thể tải danh sách bài tập.</span><button type="button" class="btn btn-danger btn-sm" id="retryExBtn">Thử lại</button></div></td></tr>`;
+        document.getElementById("retryExBtn")?.addEventListener("click", renderTable);
+      }
     }
 
     form.addEventListener("submit", async (e) => {
@@ -212,48 +218,54 @@
     const listWrap = document.getElementById("gradingList");
 
     async function render() {
-      const all = (await window.NetWizAPI.getAll("submissions")).reverse();
-      const sf = statusFilter.value;
-      const list = sf === "ALL" ? all : all.filter((s) => s.status === sf);
+      listWrap.innerHTML = `<div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải danh sách bài nộp...</div></div>`;
+      try {
+        const all = (await window.NetWizAPI.getAll("submissions")).reverse();
+        const sf = statusFilter.value;
+        const list = sf === "ALL" ? all : all.filter((s) => s.status === sf);
 
-      listWrap.innerHTML = list.length
-        ? list.map((s) => `
-          <div class="card mb-3">
-            <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
-              <div><strong>${window.NetWizUI.escapeHtml(s.studentName)}</strong> · <span class="text-muted">${window.NetWizUI.escapeHtml(s.exerciseTitle)}</span></div>
-              <div class="flex items-center gap-2">${window.NetWizUI.statusBadge(s.status)}<span class="text-sm text-muted">${window.NetWizUI.formatDate(s.createdAt)}</span></div>
-            </div>
-            <div class="grid-3 mb-2" style="background:var(--surface-subtle);padding:10px 12px;border-radius:8px;">
-              <div><span class="text-sm text-muted">Network/KQ1:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerNetwork)}</strong></div>
-              <div><span class="text-sm text-muted">Broadcast/KQ2:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerBroadcast)}</strong></div>
-              <div><span class="text-sm text-muted">Hosts/KQ3:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerHosts)}</strong></div>
-            </div>
-            <p class="text-sm text-muted mb-3"><strong>Ghi chú SV:</strong> ${window.NetWizUI.escapeHtml(s.notes || "Không có")}</p>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="number" min="0" max="15" step="0.5" class="form-control" style="width:110px;" id="score-${s.id}" value="${s.score ?? 10}" />
-              <select class="form-select" style="width:150px;" id="status-${s.id}">
-                <option value="passed" ${s.status === "passed" ? "selected" : ""}>Đạt (Passed)</option>
-                <option value="failed" ${s.status === "failed" ? "selected" : ""}>Chưa đạt (Failed)</option>
-                <option value="pending" ${s.status === "pending" ? "selected" : ""}>Đang chờ</option>
-              </select>
-              <input type="text" class="form-control" style="flex:1;min-width:220px;" id="fb-${s.id}" value="${window.NetWizUI.escapeHtml(s.feedback || "")}" placeholder="Nhận xét cho sinh viên..." />
-              <button type="button" class="btn btn-primary btn-sm" data-save-grade="${s.id}">Lưu chấm điểm</button>
-            </div>
-          </div>`).join("")
-        : `<div class="state-box">Không có bài nộp nào ở trạng thái này.</div>`;
+        listWrap.innerHTML = list.length
+          ? list.map((s) => `
+            <div class="card mb-3">
+              <div class="flex justify-between items-center flex-wrap gap-2 mb-2">
+                <div><strong>${window.NetWizUI.escapeHtml(s.studentName)}</strong> · <span class="text-muted">${window.NetWizUI.escapeHtml(s.exerciseTitle)}</span></div>
+                <div class="flex items-center gap-2">${window.NetWizUI.statusBadge(s.status)}<span class="text-sm text-muted">${window.NetWizUI.formatDate(s.createdAt)}</span></div>
+              </div>
+              <div class="grid-3 mb-2" style="background:var(--surface-subtle);padding:10px 12px;border-radius:8px;">
+                <div><span class="text-sm text-muted">Network/KQ1:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerNetwork)}</strong></div>
+                <div><span class="text-sm text-muted">Broadcast/KQ2:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerBroadcast)}</strong></div>
+                <div><span class="text-sm text-muted">Hosts/KQ3:</span> <strong class="mono">${window.NetWizUI.escapeHtml(s.answerHosts)}</strong></div>
+              </div>
+              <p class="text-sm text-muted mb-3"><strong>Ghi chú SV:</strong> ${window.NetWizUI.escapeHtml(s.notes || "Không có")}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" min="0" max="15" step="0.5" class="form-control" style="width:110px;" id="score-${s.id}" value="${s.score ?? 10}" />
+                <select class="form-select" style="width:150px;" id="status-${s.id}">
+                  <option value="passed" ${s.status === "passed" ? "selected" : ""}>Đạt (Passed)</option>
+                  <option value="failed" ${s.status === "failed" ? "selected" : ""}>Chưa đạt (Failed)</option>
+                  <option value="pending" ${s.status === "pending" ? "selected" : ""}>Đang chờ</option>
+                </select>
+                <input type="text" class="form-control" style="flex:1;min-width:220px;" id="fb-${s.id}" value="${window.NetWizUI.escapeHtml(s.feedback || "")}" placeholder="Nhận xét cho sinh viên..." />
+                <button type="button" class="btn btn-primary btn-sm" data-save-grade="${s.id}">Lưu chấm điểm</button>
+              </div>
+            </div>`).join("")
+          : `<div class="state-box">Không có bài nộp nào ở trạng thái này.</div>`;
 
-      listWrap.querySelectorAll("[data-save-grade]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.saveGrade;
-          await window.NetWizAPI.update("submissions", id, {
-            score: Number(document.getElementById(`score-${id}`).value),
-            status: document.getElementById(`status-${id}`).value,
-            feedback: document.getElementById(`fb-${id}`).value.trim()
+        listWrap.querySelectorAll("[data-save-grade]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.saveGrade;
+            await window.NetWizAPI.update("submissions", id, {
+              score: Number(document.getElementById(`score-${id}`).value),
+              status: document.getElementById(`status-${id}`).value,
+              feedback: document.getElementById(`fb-${id}`).value.trim()
+            });
+            window.NetWizUI.toast("Đã lưu điểm và nhận xét!", "success");
+            render();
           });
-          window.NetWizUI.toast("Đã lưu điểm và nhận xét!", "success");
-          render();
         });
-      });
+      } catch {
+        listWrap.innerHTML = `<div class="alert alert-danger flex justify-between items-center"><span>Không thể tải danh sách bài nộp.</span><button type="button" class="btn btn-danger btn-sm" id="retryGradeBtn">Thử lại</button></div>`;
+        document.getElementById("retryGradeBtn")?.addEventListener("click", render);
+      }
     }
     statusFilter.addEventListener("change", render);
     render();
