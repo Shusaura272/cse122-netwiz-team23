@@ -4,6 +4,7 @@
 > **Phiên bản:** `v6.1.0` · **Giao diện mặc định:** NetWiz v2 Midnight Cyber (hỗ trợ 4 theme: `midnight`, `fiber`, `matrix`, `light`)  
 > **Live Demo (GitHub Pages):** https://shusaura272.github.io/cse122-netwiz-team23/  
 > **Thiết kế Figma:** https://www.figma.com/design/K1d7Bd6cJjXd4xnqfUzBCg  
+> **Bảng công việc nhóm:** https://vietcodedi.id.vn/projects/topics/23?class=46  
 > **Tài liệu ôn bảo vệ & bản đồ code:** [docs/defense-guide.md](docs/defense-guide.md)
 
 ---
