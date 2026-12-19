@@ -105,6 +105,14 @@
       cidrInput.addEventListener("input", () => { cidrSlider.value = cidrInput.value; runCalc(); });
     }
     ipInput.addEventListener("change", runCalc);
+    document.querySelectorAll("[data-preset-ip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ipInput.value = btn.dataset.presetIp;
+        cidrInput.value = btn.dataset.presetCidr;
+        if (cidrSlider) cidrSlider.value = btn.dataset.presetCidr;
+        runCalc();
+      });
+    });
     runCalc();
 
     const exercises = (await window.NetWizAPI.getAll("exercises")).filter((e) => e.status === "active");
