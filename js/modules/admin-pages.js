@@ -126,6 +126,7 @@
   async function initAdminDeviceConfig() {
     const devForm = document.getElementById("deviceForm");
     const devBody = document.getElementById("deviceTableBody");
+    const devTypeFilter = document.getElementById("devTypeFilter");
     const chapForm = document.getElementById("chapterForm");
     const chapBody = document.getElementById("chapterTableBody");
     const crsForm = document.getElementById("courseForm");
@@ -181,7 +182,9 @@
     async function renderDevices() {
       devBody.innerHTML = `<tr><td colspan="7"><div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải thiết bị mẫu...</div></div></td></tr>`;
       try {
-        const list = await window.NetWizAPI.getAll("devices");
+        const all = await window.NetWizAPI.getAll("devices");
+        const tf = devTypeFilter ? devTypeFilter.value : "ALL";
+        const list = tf === "ALL" ? all : all.filter((d) => d.type === tf);
         devBody.innerHTML = list.length
           ? list.map((d) => `
             <tr>
@@ -382,6 +385,7 @@
     }
 
     document.getElementById("devCancelBtn")?.addEventListener("click", resetDevForm);
+    devTypeFilter?.addEventListener("change", renderDevices);
     document.getElementById("chapCancelBtn")?.addEventListener("click", resetChapForm);
     document.getElementById("crsCancelBtn")?.addEventListener("click", resetCrsForm);
     document.getElementById("protoCancelBtn")?.addEventListener("click", resetProtoForm);

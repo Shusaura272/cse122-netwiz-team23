@@ -19,7 +19,20 @@
 
 ---
 
-## 3. Danh sách lỗi thực tế từng gặp và cách khắc phục
+## 3. Phân tách phần AI sinh vs Phần nhóm tự chỉnh sửa
+
+| Phần AI hỗ trợ sinh khung/mẫu | Phần nhóm tự chỉnh sửa & kiểm chứng |
+|---|---|
+| Sinh khung kiến trúc frontend nhiều trang, wireframe và layout 25 màn hình (Figma). | Tự đối chiếu yêu cầu BTL-23, tinh chỉnh UI/UX theo theme Midnight Cyber v2, chỉnh responsive mobile/tablet và rà soát vỡ layout từng màn hình. |
+| Sinh dữ liệu mẫu `db.json` và `js/seed-data.js` cho 12 thực thể JSON Server. | Tự kiểm tra tính hợp lệ JSON, đồng bộ seed với `db.json`, bổ sung/sửa bản ghi để khớp luồng CRUD thật trên giao diện. |
+| Chuyển nội dung 5 chương giáo trình sang `js/data/` và sinh ví dụ mẫu CRC/Checksum/Subnet. | Tự đối chiếu 5 file PDF giáo trình gốc, tự tính tay từng bước XOR và sửa lỗi CRC (`R = 1100` → `1011`), kiểm chứng Checksum `0110110101111011` và công thức IPv4/CIDR. |
+| Sinh khung mô phỏng 14 bước TCP/IP, AI-1 Narrator và luồng AI-2 Topology Advisor. | Tự cài đặt thật AI-2 (validate, loading, cảnh báo độ tin cậy, Accept/Edit/Reject, lưu `aiTutorLogs`), sửa nhãn tầng `L7 L7` và kiểm thử từng bước mô phỏng. |
+| Sinh mẫu form và thao tác CRUD cho các thực thể. | Tự bổ sung phần còn thiếu (trang `protocols`, nút Sửa cho `devices`/`chapters`/`courses`/`lessons`, sửa bài `pending`), validate inline và test trực tiếp trên trình duyệt. |
+| Gợi ý rà soát lỗi logic/UI và hiệu ứng nền. | Tự gỡ hiệu ứng nặng gây giật/lag, gắn cache-bust `?v=7` → `?v=8` trên 25 file HTML, test đủ 25 màn hình ở Desktop `1440×900` & Mobile với 4 theme, không lỗi console. |
+
+---
+
+## 4. Danh sách lỗi thực tế từng gặp và cách khắc phục
 
 | STT | Lỗi thực tế gặp phải | Nguyên nhân | Cách khắc phục đã áp dụng |
 |---|---|---|---|
@@ -32,7 +45,7 @@
 
 ---
 
-## 4. Phân biệt tính năng Mock vs Tính năng Thật
+## 5. Phân biệt tính năng Mock vs Tính năng Thật
 
 | Nhóm tính năng | Thực hiện **Thật** trên Frontend | Phần **Mock / Giả lập** |
 |---|---|---|
@@ -44,7 +57,7 @@
 
 ---
 
-## 5. Quy trình kiểm chứng sản phẩm của nhóm
+## 6. Quy trình kiểm chứng sản phẩm của nhóm
 1. **Kiểm tra cú pháp JavaScript & JSON:** Kiểm tra cú pháp toàn bộ file `.js` và kiểm tra tính hợp lệ JSON của `db.json` trước khi commit.
 2. **Đối chiếu kiến thức giáo trình:** Soát lại các công thức IPv4/CIDR, quy tắc IP giữ nguyên / MAC đổi mới qua Router, giảm TTL `64 → 63`, số cổng TCP/UDP, phép chia CRC (`1011`) và Checksum (`0110110101111011`) với 5 file PDF giáo trình gốc.
 3. **Kiểm thử trực tiếp trên trình duyệt (Desktop `1440×900` & Mobile):**
@@ -53,7 +66,7 @@
 
 ---
 
-## 6. Bài học rút ra khi sử dụng AI hỗ trợ học tập
+## 7. Bài học rút ra khi sử dụng AI hỗ trợ học tập
 - **Không tin tuyệt đối vào phép tính nhị phân của AI:** Luôn tự tính tay và kiểm chứng lại các ví dụ toán học (CRC, Checksum, Subnetting) vì mô hình ngôn ngữ dễ nhầm bit ở các bước trung gian.
 - **Tài liệu và mã nguồn phải khớp 100%:** Không ghi tính năng vào tài liệu (như `AI-2`) nếu chưa cài đặt thật và kiểm thử trên giao diện.
 - **Ưu tiên hiệu năng và khả năng đọc hiểu:** Yêu cầu AI viết mã Vanilla JS rõ ràng, không lạm dụng hiệu ứng nặng, để cả 3 thành viên đều nắm vững cấu trúc hàm và tự tin sửa code trực tiếp khi bảo vệ.
