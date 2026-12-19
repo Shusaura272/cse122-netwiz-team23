@@ -331,6 +331,13 @@
               window.NetWizUI.toast("Đã áp dụng sơ đồ AI-2 lên canvas. Bạn có thể chỉnh sửa thêm rồi bấm Lưu sơ đồ.", "success");
             }
           } else if (act === "reject") {
+            if (lastAiProposal) {
+              await logAiAdvisor(
+                `AI-2 gợi ý: ${lastAiProposal.pcCount} PC, ${lastAiProposal.srvCount} Server, ${lastAiProposal.deptCount} phòng ban`,
+                "Người dùng đã từ chối đề xuất AI-2 và giữ nguyên sơ đồ hiện tại.",
+                "low"
+              );
+            }
             lastAiProposal = null;
             aiOutput.style.display = "none";
             aiOutput.innerHTML = "";
