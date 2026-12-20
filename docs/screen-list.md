@@ -6,7 +6,7 @@ Tổng cộng **25 màn hình HTML** chia theo 4 vai trò (Khách, Sinh viên, G
 |---|---|---|---|---|---|---|
 | 1 | Khách | Trang chủ | `index.html` | R (Giới thiệu, thống kê, lối vào nhanh 4 vai trò) | Render tĩnh + fallback dữ liệu | Vũ Minh Phương (SV1) |
 | 2 | Khách | Xem mô phỏng mẫu | `pages/visitor/visitor-packet-preview.html` | R (Mô phỏng 14 bước HTTP/HTTPS/DNS/ICMP) | Trạng thái bước, chuyển 2D/3D | Vũ Minh Phương (SV1) |
-| 3 | Khách | Góp ý chủ đề | `pages/visitor/visitor-topic-feedback.html` | C/R (Gửi góp ý, trạng thái Đang chờ / Đã tiếp nhận) | Validate form, empty state danh sách | Vũ Minh Phương (SV1) |
+| 3 | Khách | Góp ý chủ đề | `pages/visitor/visitor-topic-feedback.html` | C/R (Gửi góp ý, trạng thái Đang chờ / Đã tiếp nhận) | Loading spinner, Empty state danh sách, Error + nút Thử lại, validate form | Vũ Minh Phương (SV1) |
 | 4 | Sinh viên | Bảng điều khiển SV | `pages/student/student-dashboard.html` | R (KPI tiến độ, danh sách bài tập, thông báo) | Empty state khi chưa có bài nộp | Lưu Quốc Đạt (SV2) |
 | 5 | Sinh viên | Bài giảng 5 Chương | `pages/student/student-lessons.html` | R (25 bài học, 40 câu quiz, 5 bài lab, lưu tiến độ) | Empty/chọn chương, chấm điểm quiz tức thì | Lưu Quốc Đạt (SV2) |
 | 6 | Sinh viên | Topology Editor | `pages/student/student-topology-editor.html` | C/R/U/Lưu trữ + **AI-2 Topology Advisor** (đầy đủ luồng Input → Validate → Processing → Result → Explanation → Accept/Edit/Reject → Save) | Loading khi tải sơ đồ & chạy AI-2; Empty canvas; Error + nút Thử lại / Dùng thủ công | Vũ Minh Phương (SV1) |
