@@ -14,9 +14,16 @@
 
       const activeEx = exercises.filter((e) => e.status === "active");
       const activeChaps = chapters.filter((c) => c.status === "active");
+      const exMap = new Map(exercises.map((e) => [String(e.id), e]));
       const mySubs = submissions.filter((s) => s.studentId === user.id || user.role !== "student");
       const passed = mySubs.filter((s) => s.status === "passed");
-      const avgScore = passed.length ? (passed.reduce((a, b) => a + (Number(b.score) || 0), 0) / passed.length).toFixed(1) : "-";
+      const scored = mySubs.filter((s) => s.score !== null && s.score !== undefined);
+      const avgScore = scored.length
+        ? (scored.reduce((a, s) => {
+          const maxPts = Number(exMap.get(String(s.exerciseId))?.points) || 10;
+          return a + Math.min(10, (Number(s.score) / maxPts) * 10);
+        }, 0) / scored.length).toFixed(1)
+        : "-";
       const myTopos = topologies.filter((t) => (!t.isTemplate || t.authorId === user.id) && t.status !== "archived");
 
       let doneChaps = [1];
@@ -59,13 +66,17 @@
       }
 
       recentBody.innerHTML = mySubs.length
-        ? mySubs.slice(-5).reverse().map((s) => `
+        ? mySubs.slice(-5).reverse().map((s) => {
+          const maxPts = Number(exMap.get(String(s.exerciseId))?.points) || 10;
+          const scoreLabel = s.score !== null && s.score !== undefined ? `${s.score} / ${maxPts}` : "Chờ chấm";
+          return `
           <tr>
             <td><strong>${window.NetWizUI.escapeHtml(s.exerciseTitle)}</strong></td>
             <td>${window.NetWizUI.statusBadge(s.status)}</td>
-            <td class="mono fw-bold">${s.score ?? "Chờ chấm"}</td>
+            <td class="mono fw-bold">${scoreLabel}</td>
             <td class="text-sm text-muted">${window.NetWizUI.formatDate(s.createdAt)}</td>
-          </tr>`).join("")
+          </tr>`;
+        }).join("")
         : `<tr><td colspan="4"><div class="state-box">Bạn chưa nộp bài tập nào.</div></td></tr>`;
     } catch {
       if (recentBody) recentBody.innerHTML = `<tr><td colspan="4"><div class="alert alert-danger">Không tải được dữ liệu bảng điều khiển. Vui lòng tải lại trang.</div></td></tr>`;
