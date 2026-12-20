@@ -272,10 +272,12 @@
   }
 
   async function initTeacherAnalysis() {
-    const [submissions, users] = await Promise.all([
+    const [submissions, users, exercises] = await Promise.all([
       window.NetWizAPI.getAll("submissions"),
-      window.NetWizAPI.getAll("users")
+      window.NetWizAPI.getAll("users"),
+      window.NetWizAPI.getAll("exercises")
     ]);
+    const exMap = new Map(exercises.map((e) => [String(e.id), e]));
     const passed = submissions.filter((s) => s.status === "passed").length;
     const failed = submissions.filter((s) => s.status === "failed").length;
     const pending = submissions.filter((s) => s.status === "pending").length;
@@ -301,7 +303,12 @@
     document.getElementById("studentRankBody").innerHTML = users.filter((u) => u.role === "student").map((st) => {
       const subs = submissions.filter((s) => s.studentId === st.id);
       const graded = subs.filter((s) => s.score !== null && s.score !== undefined);
-      const avg = graded.length ? (graded.reduce((a, b) => a + Number(b.score), 0) / graded.length).toFixed(1) : "-";
+      const avg = graded.length
+        ? `${(graded.reduce((a, s) => {
+          const maxPts = Number(exMap.get(String(s.exerciseId))?.points) || 10;
+          return a + Math.min(10, (Number(s.score) / maxPts) * 10);
+        }, 0) / graded.length).toFixed(1)} / 10`
+        : "-";
       return `<tr><td><strong>${window.NetWizUI.escapeHtml(st.name)}</strong></td><td class="mono text-sm">${st.studentCode}</td><td>${subs.length} bài</td><td class="mono fw-bold">${avg}</td><td>${window.NetWizUI.statusBadge(st.status)}</td></tr>`;
     }).join("");
   }
