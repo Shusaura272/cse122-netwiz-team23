@@ -36,16 +36,29 @@
     const tbody = document.getElementById("userTableBody");
     const searchEl = document.getElementById("userSearch");
     const roleFilter = document.getElementById("userRoleFilter");
+    const paginationEl = document.getElementById("userPagination");
+    const params = new URLSearchParams(window.location.search);
+    const PAGE_SIZE = 5;
     let editId = null;
+    let currentPage = Math.max(1, Number(params.get("page")) || 1);
+    searchEl.value = params.get("q") || "";
+    roleFilter.value = params.get("role") || "ALL";
+    if (!["ALL", "student", "teacher", "admin"].includes(roleFilter.value)) roleFilter.value = "ALL";
 
     async function render() {
-      const all = await window.NetWizAPI.getAll("users");
-      const q = (searchEl.value || "").toLowerCase();
-      const rf = roleFilter.value;
-      const list = all.filter((u) => (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) && (rf === "ALL" || u.role === rf));
+      tbody.innerHTML = window.NetWizComponents ? window.NetWizComponents.SkeletonRows(6, 4) : `<tr><td colspan="6"><div class="state-box">Đang tải danh sách người dùng...</div></td></tr>`;
+      try {
+        const all = await window.NetWizAPI.getAll("users");
+        const q = (searchEl.value || "").toLowerCase();
+        const rf = roleFilter.value;
+        const list = all.filter((u) => (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) && (rf === "ALL" || u.role === rf));
+        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(1, currentPage), totalPages);
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageList = list.slice(start, start + PAGE_SIZE);
 
-      tbody.innerHTML = list.length
-        ? list.map((u) => `
+        tbody.innerHTML = pageList.length
+          ? pageList.map((u) => `
           <tr>
             <td><strong>${window.NetWizUI.escapeHtml(u.name)}</strong><div class="text-sm text-muted">${window.NetWizUI.escapeHtml(u.studentCode || "")}</div></td>
             <td class="mono text-sm">${window.NetWizUI.escapeHtml(u.email)}</td>
@@ -60,7 +73,7 @@
               </div>
             </td>
           </tr>`).join("")
-        : `<tr><td colspan="6"><div class="state-box">Không tìm thấy tài khoản phù hợp.</div></td></tr>`;
+        : `<tr><td colspan="6">${window.NetWizComponents && window.NetWizComponents.EmptyState ? window.NetWizComponents.EmptyState({ title: "Không tìm thấy tài khoản phù hợp.", description: "Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc vai trò." }) : `<div class="state-box">Không tìm thấy tài khoản phù hợp.</div>`}</td></tr>`;
 
       tbody.querySelectorAll("[data-u-impersonate]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -95,6 +108,28 @@
           render();
         });
       });
+
+        if (paginationEl) {
+          paginationEl.innerHTML = window.NetWizComponents && window.NetWizComponents.PaginationBar ? window.NetWizComponents.PaginationBar({ page: currentPage, totalPages, totalItems: list.length, pageSize: PAGE_SIZE }) : "";
+          paginationEl.querySelectorAll("[data-page]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const nextPage = Number(btn.dataset.page);
+              if (!Number.isFinite(nextPage) || btn.disabled) return;
+              currentPage = Math.min(Math.max(1, nextPage), totalPages);
+              render();
+            });
+          });
+        }
+        const nextParams = new URLSearchParams();
+        nextParams.set("q", searchEl.value || "");
+        nextParams.set("role", roleFilter.value || "ALL");
+        nextParams.set("page", String(currentPage));
+        history.replaceState(null, "", `${window.location.pathname}?${nextParams.toString()}`);
+      } catch {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-danger flex justify-between items-center flex-wrap gap-2"><span>Không thể tải danh sách người dùng. Vui lòng thử lại.</span><button type="button" class="btn btn-danger btn-sm" id="retryUsersBtn">Thử lại</button></div></td></tr>`;
+        document.getElementById("retryUsersBtn")?.addEventListener("click", render);
+        if (paginationEl) paginationEl.innerHTML = "";
+      }
     }
 
     form.addEventListener("submit", async (e) => {
@@ -118,8 +153,8 @@
       form.reset();
       render();
     });
-    searchEl.addEventListener("input", render);
-    roleFilter.addEventListener("change", render);
+    searchEl.addEventListener("input", () => { currentPage = 1; render(); });
+    roleFilter.addEventListener("change", () => { currentPage = 1; render(); });
     render();
   }
 
