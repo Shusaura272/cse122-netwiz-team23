@@ -37,16 +37,45 @@
     return useRemote;
   }
 
-  async function getAll(entity) {
+  async function fetchWithRetry(url, options = {}, retries = 2, delayMs = 250) {
+    try {
+      const res = await fetch(url, options);
+      if (res.status >= 500 && retries > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+        return fetchWithRetry(url, options, retries - 1, delayMs * 2);
+      }
+      return res;
+    } catch (err) {
+      if (retries > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+        return fetchWithRetry(url, options, retries - 1, delayMs * 2);
+      }
+      throw err;
+    }
+  }
+
+  async function getAll(entity, queryParams = null) {
+    const entries = queryParams && typeof queryParams === "object"
+      ? Object.entries(queryParams).filter(([, v]) => v !== undefined && v !== null && String(v) !== "")
+      : [];
+    const params = new URLSearchParams();
+    entries.forEach(([k, v]) => params.append(k, String(v)));
+    const qs = params.toString();
+
     const remote = await detectBackend();
     if (remote) {
       try {
-        const res = await fetch(`${API_BASE}/${entity}`);
+        const url = qs ? `${API_BASE}/${entity}?${qs}` : `${API_BASE}/${entity}`;
+        const res = await fetchWithRetry(url);
         if (res.ok) return await res.json();
       } catch {}
     }
     const db = loadLocalDb();
-    return JSON.parse(JSON.stringify(db[entity] || []));
+    let list = JSON.parse(JSON.stringify(db[entity] || []));
+    if (entries.length) {
+      list = list.filter((item) => entries.every(([k, v]) => String(item[k]) === String(v)));
+    }
+    return list;
   }
 
   async function getById(entity, id) {
@@ -60,7 +89,7 @@
     const remote = await detectBackend();
     if (remote) {
       try {
-        const res = await fetch(`${API_BASE}/${entity}`, {
+        const res = await fetchWithRetry(`${API_BASE}/${entity}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(record)
@@ -82,7 +111,7 @@
     const remote = await detectBackend();
     if (remote) {
       try {
-        const res = await fetch(`${API_BASE}/${entity}/${id}`, {
+        const res = await fetchWithRetry(`${API_BASE}/${entity}/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...patch, updatedAt: now })
@@ -103,7 +132,7 @@
     const remote = await detectBackend();
     if (remote) {
       try {
-        const res = await fetch(`${API_BASE}/${entity}/${id}`, { method: "DELETE" });
+        const res = await fetchWithRetry(`${API_BASE}/${entity}/${id}`, { method: "DELETE" });
         if (res.ok) return true;
       } catch {}
     }
@@ -121,6 +150,7 @@
   }
 
   window.NetWizAPI = {
+    fetchWithRetry,
     getAll,
     getById,
     create,
