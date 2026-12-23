@@ -215,22 +215,35 @@
       const ok = answerNetwork === ex.expectedNetwork && answerBroadcast === ex.expectedBroadcast && answerHosts === ex.expectedHosts;
       const feedback = ok ? "Sơ kiểm: Khớp đáp án chuẩn. Chờ giảng viên xác nhận." : "Đã nộp bài, chờ giảng viên chấm.";
 
-      if (editingSubId) {
-        await window.NetWizAPI.update("submissions", editingSubId, {
-          exerciseId: ex.id, exerciseTitle: ex.title,
-          answerNetwork, answerBroadcast, answerHosts, notes, feedback
-        });
-        resetSubmissionEdit();
-        window.NetWizUI.toast(ok ? "Đã cập nhật bài nộp! Đáp án khớp chuẩn." : "Đã cập nhật bài nộp thành công!", "success");
-      } else {
-        await window.NetWizAPI.create("submissions", {
-          exerciseId: ex.id, studentId: user.id, studentName: user.name, exerciseTitle: ex.title,
-          answerNetwork, answerBroadcast, answerHosts, notes, score: null, status: "pending", feedback
-        });
-        submitForm.reset();
-        window.NetWizUI.toast(ok ? "Nộp bài thành công! Đáp án khớp chuẩn." : "Đã nộp bài thành công!", "success");
+      if (subSubmitBtn) {
+        subSubmitBtn.disabled = true;
+        subSubmitBtn.textContent = "Đang lưu...";
       }
-      renderSubmissions();
+      try {
+        if (editingSubId) {
+          await window.NetWizAPI.update("submissions", editingSubId, {
+            exerciseId: ex.id, exerciseTitle: ex.title,
+            answerNetwork, answerBroadcast, answerHosts, notes, feedback
+          });
+          resetSubmissionEdit();
+          window.NetWizUI.toast(ok ? "Đã cập nhật bài nộp! Đáp án khớp chuẩn." : "Đã cập nhật bài nộp thành công!", "success");
+        } else {
+          await window.NetWizAPI.create("submissions", {
+            exerciseId: ex.id, studentId: user.id, studentName: user.name, exerciseTitle: ex.title,
+            answerNetwork, answerBroadcast, answerHosts, notes, score: null, status: "pending", feedback
+          });
+          submitForm.reset();
+          window.NetWizUI.toast(ok ? "Nộp bài thành công! Đáp án khớp chuẩn." : "Đã nộp bài thành công!", "success");
+        }
+        renderSubmissions();
+      } catch {
+        window.NetWizUI.toast("Có lỗi khi lưu bài nộp. Vui lòng thử lại!", "danger");
+      } finally {
+        if (subSubmitBtn) {
+          subSubmitBtn.disabled = false;
+          subSubmitBtn.textContent = editingSubId ? "Cập nhật bài nộp" : "Nộp bài tập";
+        }
+      }
     });
     renderSubmissions();
   }

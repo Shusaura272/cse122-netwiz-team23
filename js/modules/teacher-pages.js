@@ -32,7 +32,25 @@
     const tbody = document.getElementById("exListBody");
     const searchEl = document.getElementById("exSearchInput");
     const typeFilter = document.getElementById("exTypeFilter");
+    const exSubmitBtn = document.getElementById("exSubmitBtn");
     let editingId = null;
+
+    const validTypes = ["ALL", "subnet", "protocol", "packet-flow"];
+    const initParams = new URLSearchParams(window.location.search);
+    const initQ = initParams.get("q");
+    const initType = initParams.get("type");
+    if (initQ) searchEl.value = initQ;
+    if (initType && validTypes.includes(initType)) typeFilter.value = initType;
+
+    function syncFilterUrl() {
+      const params = new URLSearchParams();
+      const qVal = (searchEl.value || "").trim();
+      const tVal = typeFilter.value;
+      if (qVal) params.set("q", qVal);
+      if (tVal && tVal !== "ALL") params.set("type", tVal);
+      const qs = params.toString();
+      history.replaceState(null, "", qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    }
 
     async function renderTable() {
       tbody.innerHTML = `<tr><td colspan="6"><div class="state-box"><div class="spinner"></div><div class="text-sm">Đang tải danh sách bài tập...</div></div></td></tr>`;
@@ -109,20 +127,32 @@
         status: "active"
       };
       if (!payload.title || !payload.prompt) { window.NetWizUI.toast("Vui lòng nhập tiêu đề và đề bài!", "warning"); return; }
-      if (editingId) {
-        await window.NetWizAPI.update("exercises", editingId, payload);
-        editingId = null;
-        document.getElementById("exSubmitBtn").textContent = "Tạo bài tập mới";
-        window.NetWizUI.toast("Đã cập nhật bài tập!", "success");
-      } else {
-        await window.NetWizAPI.create("exercises", payload);
-        window.NetWizUI.toast("Đã tạo bài tập mới!", "success");
+      if (exSubmitBtn) {
+        exSubmitBtn.disabled = true;
+        exSubmitBtn.textContent = "Đang lưu...";
       }
-      form.reset();
-      renderTable();
+      try {
+        if (editingId) {
+          await window.NetWizAPI.update("exercises", editingId, payload);
+          editingId = null;
+          window.NetWizUI.toast("Đã cập nhật bài tập!", "success");
+        } else {
+          await window.NetWizAPI.create("exercises", payload);
+          window.NetWizUI.toast("Đã tạo bài tập mới!", "success");
+        }
+        form.reset();
+        renderTable();
+      } catch {
+        window.NetWizUI.toast("Có lỗi khi lưu bài tập. Vui lòng thử lại!", "danger");
+      } finally {
+        if (exSubmitBtn) {
+          exSubmitBtn.disabled = false;
+          exSubmitBtn.textContent = editingId ? "Cập nhật bài tập" : "Tạo bài tập mới";
+        }
+      }
     });
-    searchEl.addEventListener("input", renderTable);
-    typeFilter.addEventListener("change", renderTable);
+    searchEl.addEventListener("input", () => { syncFilterUrl(); renderTable(); });
+    typeFilter.addEventListener("change", () => { syncFilterUrl(); renderTable(); });
     renderTable();
 
     const lesBody = document.getElementById("lessonListBody");
@@ -199,15 +229,28 @@
           title,
           duration: document.getElementById("lesDuration").value.trim() || "20 phút"
         };
-        if (editingLessonId) {
-          await window.NetWizAPI.update("lessons", editingLessonId, payload);
-          window.NetWizUI.toast("Đã cập nhật bài giảng.", "success");
-        } else {
-          await window.NetWizAPI.create("lessons", { ...payload, type: "reading", status: "published" });
-          window.NetWizUI.toast("Đã thêm bài giảng mới.", "success");
+        if (lesSubmitBtn) {
+          lesSubmitBtn.disabled = true;
+          lesSubmitBtn.textContent = "Đang lưu...";
         }
-        resetLessonForm();
-        renderLessons();
+        try {
+          if (editingLessonId) {
+            await window.NetWizAPI.update("lessons", editingLessonId, payload);
+            window.NetWizUI.toast("Đã cập nhật bài giảng.", "success");
+          } else {
+            await window.NetWizAPI.create("lessons", { ...payload, type: "reading", status: "published" });
+            window.NetWizUI.toast("Đã thêm bài giảng mới.", "success");
+          }
+          resetLessonForm();
+          renderLessons();
+        } catch {
+          window.NetWizUI.toast("Có lỗi khi lưu bài giảng. Vui lòng thử lại!", "danger");
+        } finally {
+          if (lesSubmitBtn) {
+            lesSubmitBtn.disabled = false;
+            lesSubmitBtn.textContent = editingLessonId ? "Cập nhật bài giảng" : "Thêm bài giảng";
+          }
+        }
       });
       renderLessons();
     }
