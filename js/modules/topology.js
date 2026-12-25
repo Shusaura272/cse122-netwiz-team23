@@ -89,6 +89,22 @@
           <div id="topoAiOutput" class="mt-3" style="display:none;"></div>
         </section>
 
+        <div class="card mb-3" style="padding:12px 14px;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="fw-bold text-sm" style="display:inline-flex;align-items:center;gap:6px;">${I("activity", "svg-ico-sm")} Chạy gói tin trên sơ đồ:</span>
+              <select id="topoSrcSelect" class="form-select" style="width:auto;min-width:155px;" aria-label="Thiết bị nguồn"></select>
+              <span class="text-muted fw-bold">→</span>
+              <select id="topoDstSelect" class="form-select" style="width:auto;min-width:155px;" aria-label="Thiết bị đích"></select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="btn btn-success btn-sm" id="topoRunSimBtn">${I("play", "svg-ico-sm")} Chạy gói tin</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="topoStopSimBtn" style="display:none;">Dừng</button>
+            </div>
+          </div>
+          <div id="topoSimBox" class="mt-2" style="display:none;"></div>
+        </div>
+
         <div id="topoValidationBox" style="display:none;"></div>
 
         <div class="topo-workspace">
@@ -138,7 +154,334 @@
     const validationBox = document.getElementById("topoValidationBox");
     const aiPanel = document.getElementById("topoAiPanel");
     const aiOutput = document.getElementById("topoAiOutput");
+    const srcSelect = document.getElementById("topoSrcSelect");
+    const dstSelect = document.getElementById("topoDstSelect");
+    const runSimBtn = document.getElementById("topoRunSimBtn");
+    const stopSimBtn = document.getElementById("topoStopSimBtn");
+    const simBox = document.getElementById("topoSimBox");
     let lastAiProposal = null;
+    let simState = {
+      running: false,
+      rafId: null,
+      activeNodeId: null,
+      errorNodeId: null,
+      okLinkKeys: new Set(),
+      failLinkKey: null,
+      packetPos: null,
+      packetLabel: "",
+      packetColor: "#38bdf8"
+    };
+
+    function linkKey(a, b) {
+      return [String(a), String(b)].sort().join("::");
+    }
+
+    function isValidIpv4(ip) {
+      if (!ip) return false;
+      const parts = ip.trim().split(".");
+      if (parts.length !== 4) return false;
+      return parts.every((p) => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+    }
+
+    function getSubnet24(ip) {
+      return ip.trim().split(".").slice(0, 3).join(".");
+    }
+
+    function findShortestPath(srcId, dstId) {
+      if (srcId === dstId) return [srcId];
+      const adj = new Map();
+      nodes.forEach((n) => adj.set(n.id, []));
+      links.forEach((lk) => {
+        if (adj.has(lk.from) && adj.has(lk.to)) {
+          adj.get(lk.from).push(lk.to);
+          adj.get(lk.to).push(lk.from);
+        }
+      });
+      const visited = new Set([srcId]);
+      const queue = [[srcId]];
+      while (queue.length) {
+        const path = queue.shift();
+        const cur = path[path.length - 1];
+        for (const nxt of adj.get(cur) || []) {
+          if (nxt === dstId) return [...path, nxt];
+          if (!visited.has(nxt)) {
+            visited.add(nxt);
+            queue.push([...path, nxt]);
+          }
+        }
+      }
+      return null;
+    }
+
+    function refreshEndpointSelects() {
+      const prevSrc = srcSelect.value;
+      const prevDst = dstSelect.value;
+      if (!nodes.length) {
+        srcSelect.innerHTML = `<option value="">-- Chưa có thiết bị --</option>`;
+        dstSelect.innerHTML = `<option value="">-- Chưa có thiết bị --</option>`;
+        return;
+      }
+      const opts = nodes.map((n) => `<option value="${n.id}">${window.NetWizUI.escapeHtml(n.name)} (${n.type}${n.ip ? " · " + window.NetWizUI.escapeHtml(n.ip) : ""})</option>`).join("");
+      srcSelect.innerHTML = opts;
+      dstSelect.innerHTML = opts;
+      const endpoints = nodes.filter((n) => n.type === "PC" || n.type === "Server");
+      const defaultSrc = nodes.some((n) => n.id === prevSrc) ? prevSrc : (endpoints[0]?.id || nodes[0].id);
+      const defaultDst = nodes.some((n) => n.id === prevDst && n.id !== defaultSrc)
+        ? prevDst
+        : (endpoints.slice().reverse().find((n) => n.id !== defaultSrc)?.id || nodes.find((n) => n.id !== defaultSrc)?.id || defaultSrc);
+      srcSelect.value = defaultSrc;
+      dstSelect.value = defaultDst;
+    }
+
+    function stopPacketSim(clearBox = false) {
+      if (simState.rafId) cancelAnimationFrame(simState.rafId);
+      simState = {
+        running: false,
+        rafId: null,
+        activeNodeId: null,
+        errorNodeId: null,
+        okLinkKeys: new Set(),
+        failLinkKey: null,
+        packetPos: null,
+        packetLabel: "",
+        packetColor: "#38bdf8"
+      };
+      runSimBtn.disabled = false;
+      stopSimBtn.style.display = "none";
+      if (clearBox) {
+        simBox.style.display = "none";
+        simBox.innerHTML = "";
+      }
+    }
+
+    function evaluateTopologyPacket(srcId, dstId) {
+      const src = nodes.find((n) => n.id === srcId);
+      const dst = nodes.find((n) => n.id === dstId);
+      if (!src || !dst) {
+        return { ok: false, path: [], failIndex: 0, failNodeId: null, reason: "Vui lòng thêm tối thiểu 2 thiết bị để chạy mô phỏng.", fixHint: "Bấm chọn PC, Switch, Router hoặc Server ở cột trái để thêm vào canvas.", warnings: [], hopLogs: [] };
+      }
+      if (src.id === dst.id) {
+        return { ok: false, path: [src.id], failIndex: 0, failNodeId: src.id, reason: "Thiết bị nguồn và đích đang trùng nhau.", fixHint: "Hãy chọn 2 thiết bị khác nhau ở 2 ô Nguồn và Đích.", warnings: [], hopLogs: [] };
+      }
+
+      const ipOwners = new Map();
+      nodes.forEach((n) => {
+        if (n.ip && isValidIpv4(n.ip)) {
+          const key = n.ip.trim();
+          if (!ipOwners.has(key)) ipOwners.set(key, []);
+          ipOwners.get(key).push(n.name);
+        }
+      });
+
+      const srcMeta = DEVICE_META[src.type] || DEVICE_META.PC;
+      if (srcMeta.needsIp) {
+        if (!src.ip) {
+          return { ok: false, path: [src.id], failIndex: 0, failNodeId: src.id, reason: `Thiết bị nguồn <strong>${window.NetWizUI.escapeHtml(src.name)}</strong> chưa được cấu hình địa chỉ IPv4.`, fixHint: `Chọn <strong>${window.NetWizUI.escapeHtml(src.name)}</strong> ở bảng Thuộc tính bên phải, nhập IPv4 hợp lệ (VD: <code>192.168.1.10</code>) rồi bấm Cập nhật.`, warnings: [], hopLogs: [] };
+        }
+        if (!isValidIpv4(src.ip)) {
+          return { ok: false, path: [src.id], failIndex: 0, failNodeId: src.id, reason: `Địa chỉ IP trên <strong>${window.NetWizUI.escapeHtml(src.name)}</strong> không hợp lệ: <code>${window.NetWizUI.escapeHtml(src.ip)}</code>.`, fixHint: "Mỗi octet IPv4 phải là số nguyên từ 0 đến 255 (VD: <code>192.168.1.10</code>).", warnings: [], hopLogs: [] };
+        }
+        if ((ipOwners.get(src.ip.trim()) || []).length > 1) {
+          return { ok: false, path: [src.id], failIndex: 0, failNodeId: src.id, reason: `Trùng địa chỉ IP <code>${window.NetWizUI.escapeHtml(src.ip)}</code> giữa các thiết bị: ${ipOwners.get(src.ip.trim()).map((x) => `<strong>${window.NetWizUI.escapeHtml(x)}</strong>`).join(", ")}.`, fixHint: "Đổi IP của một trong các thiết bị bị trùng để hết xung đột IP (IP Conflict).", warnings: [], hopLogs: [] };
+        }
+      }
+
+      const path = findShortestPath(src.id, dst.id);
+      if (!path) {
+        return { ok: false, path: [src.id], failIndex: 0, failNodeId: src.id, reason: `Không tìm thấy đường nối cáp vật lý từ <strong>${window.NetWizUI.escapeHtml(src.name)}</strong> đến <strong>${window.NetWizUI.escapeHtml(dst.name)}</strong>.`, fixHint: "Bật nút <strong>Nối dây</strong> trên thanh công cụ rồi bấm lần lượt 2 thiết bị để nối cáp liên thông.", missingLink: true, warnings: [], hopLogs: [] };
+      }
+
+      const warnings = [];
+      const hopLogs = [];
+      const hasRouter = path.some((id) => (nodes.find((n) => n.id === id)?.type) === "Router");
+
+      for (let i = 0; i < path.length; i++) {
+        const cur = nodes.find((n) => n.id === path[i]);
+        const meta = DEVICE_META[cur.type] || DEVICE_META.PC;
+        if (meta.needsIp) {
+          if (!cur.ip) {
+            return { ok: false, path: path.slice(0, i + 1), failIndex: i, failNodeId: cur.id, reason: `Gói tin bị dừng tại <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong> (${cur.type}) vì chưa có địa chỉ IPv4.`, fixHint: `Chọn <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong>, nhập địa chỉ IPv4 hợp lệ rồi bấm Cập nhật và Chạy lại.`, warnings, hopLogs };
+          }
+          if (!isValidIpv4(cur.ip)) {
+            return { ok: false, path: path.slice(0, i + 1), failIndex: i, failNodeId: cur.id, reason: `Gói tin bị dừng tại <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong> vì IPv4 sai định dạng: <code>${window.NetWizUI.escapeHtml(cur.ip)}</code>.`, fixHint: `Sửa lại IPv4 của <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong> thành 4 octet hợp lệ (0–255).`, warnings, hopLogs };
+          }
+          if ((ipOwners.get(cur.ip.trim()) || []).length > 1) {
+            return { ok: false, path: path.slice(0, i + 1), failIndex: i, failNodeId: cur.id, reason: `Xung đột IP (IP Conflict) tại <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong>: địa chỉ <code>${window.NetWizUI.escapeHtml(cur.ip)}</code> đang bị trùng.`, fixHint: `Đổi IP của <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong> sang địa chỉ duy nhất trong mạng.`, warnings, hopLogs };
+          }
+        }
+
+        if (i === 0 && srcMeta.needsIp && (DEVICE_META[dst.type] || DEVICE_META.PC).needsIp && isValidIpv4(src.ip) && isValidIpv4(dst.ip)) {
+          if (getSubnet24(src.ip) !== getSubnet24(dst.ip) && !hasRouter) {
+            const stopIdx = path.length > 2 ? 1 : 0;
+            const stopNode = nodes.find((n) => n.id === path[stopIdx]);
+            return {
+              ok: false,
+              path: path.slice(0, stopIdx + 1),
+              failIndex: stopIdx,
+              failNodeId: stopNode.id,
+              reason: `<strong>${window.NetWizUI.escapeHtml(src.name)}</strong> (<code>${window.NetWizUI.escapeHtml(src.ip)}</code>) và <strong>${window.NetWizUI.escapeHtml(dst.name)}</strong> (<code>${window.NetWizUI.escapeHtml(dst.ip)}</code>) nằm ở 2 mạng con khác nhau nhưng đường truyền <strong>không có Router (Tầng 3)</strong>.`,
+              fixHint: "Switch/Hub chỉ chuyển mạch trong cùng mạng LAN. Hãy thêm <strong>Router</strong> nối giữa 2 nhánh hoặc đổi IP 2 máy về cùng dải <code>/24</code> (VD: cùng <code>192.168.1.x</code>).",
+              warnings,
+              hopLogs: [`${src.name}: Đóng gói ${protoSelect.value} gửi tới ${dst.ip}`]
+            };
+          }
+        }
+
+        if (cur.type === "Hub") {
+          warnings.push(`Đường truyền đi qua <strong>${window.NetWizUI.escapeHtml(cur.name)}</strong> (Hub L1) gây phát quảng bá toàn cổng và mở rộng miền xung đột — nên thay bằng Switch L2.`);
+          hopLogs.push(`${cur.name} (L1 Hub): Khuếch đại tín hiệu ra mọi cổng (dễ xung đột)`);
+        } else if (cur.type === "Switch") {
+          hopLogs.push(`${cur.name} (L2 Switch): Đọc MAC đích, chuyển khung đúng cổng ra (giữ nguyên IP & TTL)`);
+        } else if (cur.type === "Router") {
+          hopLogs.push(`${cur.name} (L3 Router · ${cur.ip}): Gỡ khung Ethernet cũ, tra bảng định tuyến, giảm TTL, đóng khung MAC mới`);
+        } else if (i === 0) {
+          hopLogs.push(`${cur.name} (${cur.ip || cur.type}): Đóng gói dữ liệu ${protoSelect.value} (L7 → L4 → L3 → L2 → L1)`);
+        } else if (i === path.length - 1) {
+          hopLogs.push(`${cur.name} (${cur.ip || cur.type}): Nhận khung & mở gói (L1 → L7) thành công!`);
+        } else {
+          hopLogs.push(`${cur.name} (${cur.ip || cur.type}): Chuyển tiếp gói tin`);
+        }
+      }
+
+      return { ok: true, path, failIndex: -1, failNodeId: null, reason: "", fixHint: "", warnings, hopLogs };
+    }
+
+    function renderSimResultBox(evalRes) {
+      simBox.style.display = "block";
+      const proto = protoSelect.value || "HTTP";
+      const pathNames = evalRes.path.map((id) => window.NetWizUI.escapeHtml(nodes.find((n) => n.id === id)?.name || id)).join(" → ");
+      if (!evalRes.ok) {
+        const failNode = nodes.find((n) => n.id === evalRes.failNodeId);
+        simBox.innerHTML = `
+          <div class="alert alert-danger">
+            <div class="flex justify-between items-center flex-wrap gap-2 mb-1">
+              <strong>Gói tin ${proto} bị dừng vì lỗi tô pô${failNode ? ` tại ${window.NetWizUI.escapeHtml(failNode.name)}` : ""}!</strong>
+              <span class="badge badge-danger">Chưa thông mạng</span>
+            </div>
+            <div class="text-sm mb-1">${evalRes.reason}</div>
+            <div class="text-sm mb-2"><strong>Cách sửa:</strong> ${evalRes.fixHint}</div>
+            <div class="flex flex-wrap gap-2">
+              ${failNode && !evalRes.missingLink ? `<button type="button" class="btn btn-primary btn-sm" id="simFixNodeBtn">Chọn ${window.NetWizUI.escapeHtml(failNode.name)} để sửa</button>` : ""}
+              ${evalRes.missingLink ? `<button type="button" class="btn btn-warning btn-sm" id="simEnableLinkBtn">Bật chế độ Nối dây</button>` : ""}
+              <button type="button" class="btn btn-secondary btn-sm" id="simRetryBtn">${I("reset", "svg-ico-sm")} Chạy lại sau khi sửa</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("simFixNodeBtn")?.addEventListener("click", () => {
+          selectedNodeId = failNode.id;
+          renderInspector();
+          renderCanvas();
+          const ipEl = document.getElementById("inspIp");
+          if (ipEl) { ipEl.focus(); ipEl.select(); }
+        });
+        document.getElementById("simEnableLinkBtn")?.addEventListener("click", () => {
+          if (!linkMode) linkBtn.click();
+        });
+        document.getElementById("simRetryBtn")?.addEventListener("click", runPacketSim);
+        return;
+      }
+
+      const warnHtml = evalRes.warnings.length
+        ? `<div class="alert alert-warning mt-2 text-sm"><strong>Lưu ý tối ưu:</strong><ul style="margin:4px 0 0 18px;">${evalRes.warnings.map((w) => `<li>${w}</li>`).join("")}</ul></div>`
+        : "";
+      simBox.innerHTML = `
+        <div class="alert alert-success">
+          <div class="flex justify-between items-center flex-wrap gap-2 mb-1">
+            <strong>Truyền gói tin ${proto} thành công!</strong>
+            <span class="badge badge-success">${evalRes.path.length} thiết bị · ${evalRes.path.length - 1} chặng</span>
+          </div>
+          <div class="text-sm mono mb-2">Đường đi: <strong>${pathNames}</strong></div>
+          <ol class="text-sm" style="margin:0 0 0 18px;">
+            ${evalRes.hopLogs.map((h) => `<li>${h}</li>`).join("")}
+          </ol>
+        </div>
+        ${warnHtml}
+      `;
+    }
+
+    function runPacketSim() {
+      stopPacketSim(false);
+      const srcId = srcSelect.value;
+      const dstId = dstSelect.value;
+      const evalRes = evaluateTopologyPacket(srcId, dstId);
+      const proto = protoSelect.value || "HTTP";
+
+      if (evalRes.path.length <= 1) {
+        simState.errorNodeId = evalRes.failNodeId;
+        renderCanvas();
+        renderSimResultBox(evalRes);
+        return;
+      }
+
+      simState.running = true;
+      simState.packetLabel = proto;
+      simState.packetColor = evalRes.ok ? "#38bdf8" : "#f59e0b";
+      runSimBtn.disabled = true;
+      stopSimBtn.style.display = "inline-flex";
+      simBox.style.display = "block";
+      simBox.innerHTML = `<div class="alert alert-info text-sm">Đang truyền gói tin <strong>${proto}</strong> qua sơ đồ tô pô của bạn...</div>`;
+
+      let segIndex = 0;
+      const hopDuration = 520;
+
+      function animateHop() {
+        if (!simState.running) return;
+        const fromNode = nodes.find((n) => n.id === evalRes.path[segIndex]);
+        const toNode = nodes.find((n) => n.id === evalRes.path[segIndex + 1]);
+        if (!fromNode || !toNode) {
+          stopPacketSim(false);
+          renderCanvas();
+          return;
+        }
+        simState.activeNodeId = fromNode.id;
+        simState.packetPos = { x: fromNode.x, y: fromNode.y };
+        renderCanvas();
+
+        const startTime = performance.now();
+        function step(now) {
+          if (!simState.running) return;
+          const t = Math.min(1, (now - startTime) / hopDuration);
+          const x = fromNode.x + (toNode.x - fromNode.x) * t;
+          const y = fromNode.y + (toNode.y - fromNode.y) * t;
+          simState.packetPos = { x, y };
+          const pktEl = document.getElementById("topoLivePacket");
+          if (pktEl) pktEl.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+          if (t < 1) {
+            simState.rafId = requestAnimationFrame(step);
+            return;
+          }
+          const isFinalFail = !evalRes.ok && segIndex === evalRes.path.length - 2;
+          if (isFinalFail) {
+            simState.failLinkKey = linkKey(fromNode.id, toNode.id);
+            simState.errorNodeId = evalRes.failNodeId;
+            simState.activeNodeId = null;
+            simState.packetColor = "#ef4444";
+            simState.running = false;
+            runSimBtn.disabled = false;
+            stopSimBtn.style.display = "none";
+            renderCanvas();
+            renderSimResultBox(evalRes);
+            return;
+          }
+          simState.okLinkKeys.add(linkKey(fromNode.id, toNode.id));
+          segIndex++;
+          if (segIndex < evalRes.path.length - 1) {
+            animateHop();
+          } else {
+            simState.activeNodeId = toNode.id;
+            simState.packetColor = "#10b981";
+            simState.running = false;
+            runSimBtn.disabled = false;
+            stopSimBtn.style.display = "none";
+            renderCanvas();
+            renderSimResultBox(evalRes);
+          }
+        }
+        simState.rafId = requestAnimationFrame(step);
+      }
+
+      animateHop();
+    }
 
     function chooseSubnetPrefix(hostCount) {
       const needed = Math.max(2, hostCount + 2);
@@ -409,15 +752,22 @@
 
     function renderCanvas() {
       document.getElementById("topoCanvasMeta").textContent = `${nodes.length} thiết bị · ${links.length} liên kết`;
+      refreshEndpointSelects();
 
       const linkEls = links.map((lk, idx) => {
         const a = nodes.find((n) => n.id === lk.from);
         const b = nodes.find((n) => n.id === lk.to);
         if (!a || !b) return "";
+        const k = linkKey(lk.from, lk.to);
+        const isFail = simState.failLinkKey === k;
+        const isOk = simState.okLinkKeys.has(k);
+        const lColor = isFail ? "#ef4444" : isOk ? "#10b981" : "#38bdf8";
+        const lWidth = isFail || isOk ? 3.8 : 2.6;
+        const lDash = isFail || isOk ? "" : 'stroke-dasharray="6 4"';
         return `
           <g class="topo-link" data-link-idx="${idx}" style="cursor:pointer;">
             <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="transparent" stroke-width="14"/>
-            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="2.6" stroke-dasharray="6 4"/>
+            <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lColor}" stroke-opacity="${isFail || isOk ? "0.95" : "0.7"}" stroke-width="${lWidth}" ${lDash}/>
           </g>
         `;
       }).join("");
@@ -426,14 +776,16 @@
         const meta = DEVICE_META[n.type] || DEVICE_META.PC;
         const isSel = n.id === selectedNodeId;
         const isLinkSrc = n.id === linkSourceId;
-        const stroke = isLinkSrc ? "#ef4444" : isSel ? "#38bdf8" : meta.color;
-        const sw = isSel || isLinkSrc ? 2.8 : 1.6;
+        const isSimErr = n.id === simState.errorNodeId;
+        const isSimActive = n.id === simState.activeNodeId;
+        const stroke = isSimErr ? "#ef4444" : isSimActive ? "#10b981" : isLinkSrc ? "#ef4444" : isSel ? "#38bdf8" : meta.color;
+        const sw = isSimErr || isSimActive || isSel || isLinkSrc ? 3 : 1.6;
         const hasIpIssue = meta.needsIp && !n.ip;
 
         return `
           <g class="topo-node" data-node-id="${n.id}" transform="translate(${n.x}, ${n.y})" style="cursor:${linkMode ? "crosshair" : "grab"};">
-            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="#162032" stroke="${stroke}" stroke-width="${sw}"/>
-            ${hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#ef4444"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : ""}
+            <rect x="-52" y="-34" width="104" height="72" rx="12" fill="${isSimErr ? "#2a1219" : "#162032"}" stroke="${stroke}" stroke-width="${sw}"/>
+            ${isSimErr ? `<rect x="-24" y="-45" width="48" height="16" rx="8" fill="#ef4444"/><text x="0" y="-34" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">LỖI</text>` : (hasIpIssue ? `<circle cx="42" cy="-24" r="7" fill="#ef4444"/><text x="42" y="-20.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>` : "")}
             <g style="color:${meta.color}">${svgIconPath(n.type)}</g>
             <text x="0" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#f8fafc">${window.NetWizUI.escapeHtml(n.name)}</text>
             <text x="0" y="28" text-anchor="middle" font-size="9" font-family="monospace" fill="#94a3b8">${window.NetWizUI.escapeHtml(n.ip || (meta.needsIp ? "Chưa có IP" : n.type))}</text>
@@ -441,7 +793,14 @@
         `;
       }).join("");
 
-      svg.innerHTML = linkEls + nodeEls;
+      const packetEl = simState.packetPos ? `
+        <g id="topoLivePacket" transform="translate(${simState.packetPos.x.toFixed(1)}, ${simState.packetPos.y.toFixed(1)})" style="pointer-events:none;">
+          <rect x="-28" y="-13" width="56" height="26" rx="13" fill="${simState.packetColor}" stroke="#0f172a" stroke-width="2"/>
+          <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" font-family="monospace" fill="#0f172a">${window.NetWizUI.escapeHtml(simState.packetLabel)}</text>
+        </g>
+      ` : "";
+
+      svg.innerHTML = linkEls + nodeEls + packetEl;
 
       svg.querySelectorAll(".topo-link").forEach((el) => {
         el.addEventListener("click", (e) => {
@@ -519,10 +878,12 @@
         node.name = document.getElementById("inspName").value.trim() || node.name;
         node.ip = document.getElementById("inspIp").value.trim();
         node.mac = document.getElementById("inspMac").value.trim();
+        stopPacketSim(false);
         renderCanvas();
         window.NetWizUI.toast(`Đã cập nhật ${node.name}`, "success");
       });
       document.getElementById("inspDeleteBtn").addEventListener("click", () => {
+        stopPacketSim(true);
         nodes = nodes.filter((n) => n.id !== node.id);
         links = links.filter((l) => l.from !== node.id && l.to !== node.id);
         selectedNodeId = null;
@@ -570,6 +931,7 @@
     }
 
     function applyTopology(t) {
+      stopPacketSim(true);
       currentTopoId = t.id;
       nameInput.value = t.name;
       protoSelect.value = t.protocol || "HTTP";
@@ -653,7 +1015,13 @@
       window.NetWizUI.toast("Đã chuyển sơ đồ sang trạng thái Lưu trữ.", "info");
       loadTopologies();
     });
+    runSimBtn.addEventListener("click", runPacketSim);
+    stopSimBtn.addEventListener("click", () => {
+      stopPacketSim(true);
+      renderCanvas();
+    });
     document.getElementById("topoClearBtn").addEventListener("click", () => {
+      stopPacketSim(true);
       currentTopoId = null; nodes = []; links = []; selectedNodeId = null; nameInput.value = "Sơ đồ mới";
       validationBox.style.display = "none"; renderInspector(); renderCanvas();
     });
