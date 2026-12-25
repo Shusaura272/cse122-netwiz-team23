@@ -126,11 +126,18 @@
           </div>
 
           <div class="topo-canvas-wrap">
-            <div class="flex items-center justify-between" style="padding:10px 14px;border-bottom:1px solid rgba(148,163,184,0.16);background:rgba(255,255,255,0.04);">
+            <div class="flex items-center justify-between flex-wrap gap-2" style="padding:10px 14px;border-bottom:1px solid rgba(148,163,184,0.16);background:rgba(255,255,255,0.04);">
               <span class="text-sm fw-bold mono" style="color:#e2e8f0;" id="topoCanvasMeta">0 thiết bị · 0 liên kết</span>
-              <span class="lab-step-pill" id="topoModeBadge">Chế độ: Di chuyển &amp; Chọn</span>
+              <div class="flex items-center gap-2">
+                <span class="lab-step-pill" id="topoModeBadge">Chế độ: Di chuyển &amp; Chọn</span>
+                <button type="button" class="btn btn-outline btn-sm" id="topo3dToggleBtn">${I("box", "svg-ico-sm")} Xem 3D</button>
+              </div>
             </div>
             <svg id="topoSvg" class="topo-svg" viewBox="0 0 800 500" aria-label="Canvas vẽ sơ đồ tô pô mạng"></svg>
+            <div id="topo3dWrap" style="display:none;position:relative;width:100%;height:500px;background:radial-gradient(circle at 50% 18%, #162646 0%, #0b1120 75%);overflow:hidden;cursor:grab;">
+              <div id="topo3dLabels" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;"></div>
+              <div style="position:absolute;bottom:10px;left:12px;font-size:0.74rem;color:#94a3b8;background:rgba(15,23,42,0.82);padding:4px 10px;border-radius:999px;pointer-events:none;">Kéo chuột xoay 360° · Cuộn để thu phóng · Bấm Chạy gói tin để xem trực tiếp</div>
+            </div>
           </div>
 
           <div class="card topo-inspector">
@@ -159,6 +166,11 @@
     const runSimBtn = document.getElementById("topoRunSimBtn");
     const stopSimBtn = document.getElementById("topoStopSimBtn");
     const simBox = document.getElementById("topoSimBox");
+    const topo3dWrap = document.getElementById("topo3dWrap");
+    const topo3dLabels = document.getElementById("topo3dLabels");
+    const topo3dToggleBtn = document.getElementById("topo3dToggleBtn");
+    let is3dMode = false;
+    let t3d = null;
     let lastAiProposal = null;
     let simState = {
       running: false,
@@ -185,6 +197,298 @@
 
     function getSubnet24(ip) {
       return ip.trim().split(".").slice(0, 3).join(".");
+    }
+
+    function to3dPos(x, y) {
+      return { x: (x - 400) / 42, z: (y - 250) / 42 };
+    }
+
+    function ensure3dScene() {
+      if (t3d) return true;
+      if (!window.THREE) {
+        window.NetWizUI.toast("Thư viện 3D chưa sẵn sàng, tiếp tục dùng chế độ 2D.", "warning");
+        return false;
+      }
+      const THREE = window.THREE;
+      const w = topo3dWrap.clientWidth || 720;
+      const h = topo3dWrap.clientHeight || 500;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 120);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(w, h);
+      renderer.domElement.style.display = "block";
+      topo3dWrap.insertBefore(renderer.domElement, topo3dLabels);
+
+      scene.add(new THREE.AmbientLight(0xcbd5e1, 0.9));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight.position.set(8, 16, 10);
+      scene.add(dirLight);
+      const rimLight = new THREE.PointLight(0x38bdf8, 0.7, 40);
+      rimLight.position.set(-8, 8, -8);
+      scene.add(rimLight);
+
+      const grid = new THREE.GridHelper(24, 24, 0x38bdf8, 0x1e293b);
+      grid.position.y = -0.02;
+      scene.add(grid);
+
+      const dynamicGroup = new THREE.Group();
+      scene.add(dynamicGroup);
+
+      const pktGroup = new THREE.Group();
+      const pktCore = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.75, roughness: 0.2 })
+      );
+      const pktHalo = new THREE.Mesh(
+        new THREE.RingGeometry(0.42, 0.56, 24),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      pktHalo.rotation.x = -Math.PI / 2;
+      pktGroup.add(pktCore, pktHalo);
+      pktGroup.visible = false;
+      scene.add(pktGroup);
+
+      const cam = { theta: 0.45, phi: 0.92, radius: 15.5, drag: false, lx: 0, ly: 0 };
+
+      function updateCamera() {
+        camera.position.set(
+          cam.radius * Math.sin(cam.phi) * Math.sin(cam.theta),
+          cam.radius * Math.cos(cam.phi),
+          cam.radius * Math.sin(cam.phi) * Math.cos(cam.theta)
+        );
+        camera.lookAt(0, 0.3, 0);
+      }
+
+      function render3dFrame() {
+        if (!t3d || !is3dMode) return;
+        updateCamera();
+        renderer.render(scene, camera);
+        const rw = renderer.domElement.clientWidth || 720;
+        const rh = renderer.domElement.clientHeight || 500;
+        const proj = new THREE.Vector3();
+        const labelHtml = [];
+        nodes.forEach((n) => {
+          const p = to3dPos(n.x, n.y);
+          const yTop = n.type === "Server" ? 1.85 : n.type === "PC" ? 1.45 : 1.1;
+          proj.set(p.x, yTop, p.z).project(camera);
+          if (proj.z > 1) return;
+          const sx = (proj.x * 0.5 + 0.5) * rw;
+          const sy = (-proj.y * 0.5 + 0.5) * rh;
+          const isErr = simState.errorNodeId === n.id;
+          const isAct = simState.activeNodeId === n.id;
+          const border = isErr ? "#ef4444" : isAct ? "#10b981" : "rgba(148,163,184,0.35)";
+          labelHtml.push(
+            `<div style="position:absolute;left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px;transform:translate(-50%,-100%);background:rgba(15,23,42,0.88);border:1px solid ${border};border-radius:8px;padding:3px 7px;text-align:center;white-space:nowrap;">` +
+            `${isErr ? `<span style="display:inline-block;background:#ef4444;color:#fff;font-size:9px;font-weight:800;padding:0 5px;border-radius:4px;margin-right:4px;">LỖI</span>` : ""}` +
+            `<span style="color:#f8fafc;font-size:11px;font-weight:700;">${window.NetWizUI.escapeHtml(n.name)}</span>` +
+            `${n.ip ? `<div style="color:#94a3b8;font-size:9px;font-family:monospace;">${window.NetWizUI.escapeHtml(n.ip)}</div>` : ""}` +
+            `</div>`
+          );
+        });
+        if (simState.packetPos && pktGroup.visible) {
+          const pp = to3dPos(simState.packetPos.x, simState.packetPos.y);
+          proj.set(pp.x, 1.35, pp.z).project(camera);
+          if (proj.z <= 1) {
+            const sx = (proj.x * 0.5 + 0.5) * rw;
+            const sy = (-proj.y * 0.5 + 0.5) * rh;
+            labelHtml.push(
+              `<div style="position:absolute;left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px;transform:translate(-50%,-100%);background:${simState.packetColor};color:#0f172a;font-size:10px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:999px;">${window.NetWizUI.escapeHtml(simState.packetLabel)}</div>`
+            );
+          }
+        }
+        topo3dLabels.innerHTML = labelHtml.join("");
+      }
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        cam.drag = true;
+        cam.lx = e.clientX;
+        cam.ly = e.clientY;
+        topo3dWrap.style.cursor = "grabbing";
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!cam.drag || !is3dMode) return;
+        cam.theta -= (e.clientX - cam.lx) * 0.008;
+        cam.phi = Math.max(0.25, Math.min(1.42, cam.phi - (e.clientY - cam.ly) * 0.008));
+        cam.lx = e.clientX;
+        cam.ly = e.clientY;
+        render3dFrame();
+      });
+      window.addEventListener("pointerup", () => {
+        if (cam.drag) {
+          cam.drag = false;
+          topo3dWrap.style.cursor = "grab";
+        }
+      });
+      renderer.domElement.addEventListener("wheel", (e) => {
+        if (!is3dMode) return;
+        e.preventDefault();
+        cam.radius = Math.max(7, Math.min(24, cam.radius + e.deltaY * 0.01));
+        render3dFrame();
+      }, { passive: false });
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => {
+          if (!is3dMode) return;
+          const nw = topo3dWrap.clientWidth || 720;
+          const nh = topo3dWrap.clientHeight || 500;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+          render3dFrame();
+        }).observe(topo3dWrap);
+      }
+
+      t3d = { THREE, scene, camera, renderer, dynamicGroup, pktGroup, pktCore, pktHalo, render3dFrame };
+      return true;
+    }
+
+    function buildDeviceMesh3d(THREE, node) {
+      const meta = DEVICE_META[node.type] || DEVICE_META.PC;
+      const g = new THREE.Group();
+      const baseColor = new THREE.Color(meta.color);
+      const isErr = simState.errorNodeId === node.id;
+      const isAct = simState.activeNodeId === node.id;
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: isErr ? 0x7f1d1d : 0x1e293b,
+        emissive: isErr ? 0xef4444 : isAct ? 0x10b981 : baseColor,
+        emissiveIntensity: isErr ? 0.45 : isAct ? 0.35 : 0.14,
+        roughness: 0.35,
+        metalness: 0.25
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: isErr ? 0xef4444 : baseColor,
+        emissive: isErr ? 0xef4444 : baseColor,
+        emissiveIntensity: 0.55,
+        roughness: 0.25
+      });
+
+      if (node.type === "PC") {
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.1), bodyMat);
+        screen.position.y = 0.76;
+        const glow = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.58, 0.12), accentMat);
+        glow.position.y = 0.76;
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 0.14), bodyMat);
+        stand.position.y = 0.25;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.45), bodyMat);
+        base.position.y = 0.06;
+        g.add(screen, glow, stand, base);
+      } else if (node.type === "Switch") {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.36, 0.85), bodyMat);
+        box.position.y = 0.22;
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.88), accentMat);
+        strip.position.y = 0.24;
+        g.add(box, strip);
+      } else if (node.type === "Router") {
+        const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.34, 24), bodyMat);
+        puck.position.y = 0.2;
+        const topRing = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.36, 24), accentMat);
+        topRing.position.y = 0.2;
+        const ant1 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 8), accentMat);
+        ant1.position.set(-0.32, 0.62, -0.2);
+        const ant2 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 8), accentMat);
+        ant2.position.set(0.32, 0.62, -0.2);
+        g.add(puck, topRing, ant1, ant2);
+      } else if (node.type === "Hub") {
+        const oct = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.34, 6), bodyMat);
+        oct.position.y = 0.2;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.38, 6), accentMat);
+        cap.position.y = 0.2;
+        g.add(oct, cap);
+      } else {
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.45, 0.9), bodyMat);
+        tower.position.y = 0.75;
+        const led1 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.93), accentMat);
+        led1.position.y = 1.15;
+        const led2 = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.93), accentMat);
+        led2.position.y = 0.85;
+        g.add(tower, led1, led2);
+      }
+
+      const ringColor = isErr ? 0xef4444 : isAct ? 0x10b981 : (node.id === selectedNodeId ? 0x38bdf8 : baseColor);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.75, 0.9, 28),
+        new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: isErr || isAct || node.id === selectedNodeId ? 0.95 : 0.45 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02;
+      g.add(ring);
+      return g;
+    }
+
+    function sync3dPacketPos() {
+      if (!t3d || !is3dMode) return;
+      if (!simState.packetPos) {
+        t3d.pktGroup.visible = false;
+        return;
+      }
+      const p = to3dPos(simState.packetPos.x, simState.packetPos.y);
+      t3d.pktGroup.visible = true;
+      t3d.pktGroup.position.set(p.x, 0.68, p.z);
+      const c = new t3d.THREE.Color(simState.packetColor || "#38bdf8");
+      t3d.pktCore.material.color.copy(c);
+      t3d.pktCore.material.emissive.copy(c);
+      t3d.pktHalo.material.color.copy(c);
+      t3d.render3dFrame();
+    }
+
+    function rebuild3dTopology() {
+      if (!is3dMode || !t3d) return;
+      const THREE = t3d.THREE;
+      while (t3d.dynamicGroup.children.length) {
+        t3d.dynamicGroup.remove(t3d.dynamicGroup.children[0]);
+      }
+
+      links.forEach((lk) => {
+        const a = nodes.find((n) => n.id === lk.from);
+        const b = nodes.find((n) => n.id === lk.to);
+        if (!a || !b) return;
+        const pa = to3dPos(a.x, a.y);
+        const pb = to3dPos(b.x, b.y);
+        const v1 = new THREE.Vector3(pa.x, 0.24, pa.z);
+        const v2 = new THREE.Vector3(pb.x, 0.24, pb.z);
+        const dist = v1.distanceTo(v2);
+        if (dist < 0.05) return;
+        const k = linkKey(lk.from, lk.to);
+        const isFail = simState.failLinkKey === k;
+        const isOk = simState.okLinkKeys.has(k);
+        const color = isFail ? 0xef4444 : isOk ? 0x10b981 : 0x38bdf8;
+        const tube = new THREE.Mesh(
+          new THREE.CylinderGeometry(isFail || isOk ? 0.08 : 0.05, isFail || isOk ? 0.08 : 0.05, dist, 8),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: isFail || isOk ? 0.65 : 0.25 })
+        );
+        tube.position.copy(v1).add(v2).multiplyScalar(0.5);
+        tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+        t3d.dynamicGroup.add(tube);
+      });
+
+      nodes.forEach((n) => {
+        const p = to3dPos(n.x, n.y);
+        const mesh = buildDeviceMesh3d(THREE, n);
+        mesh.position.set(p.x, 0, p.z);
+        t3d.dynamicGroup.add(mesh);
+      });
+
+      sync3dPacketPos();
+      t3d.render3dFrame();
+    }
+
+    function set3dMode(enable) {
+      if (enable && !ensure3dScene()) return;
+      is3dMode = enable;
+      svg.style.display = is3dMode ? "none" : "block";
+      topo3dWrap.style.display = is3dMode ? "block" : "none";
+      topo3dToggleBtn.innerHTML = is3dMode ? `${I("layers", "svg-ico-sm")} Về 2D` : `${I("box", "svg-ico-sm")} Xem 3D`;
+      topo3dToggleBtn.className = is3dMode ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      modeBadge.textContent = is3dMode ? "Chế độ 3D: Xoay & Xem gói tin" : (linkMode ? "Chế độ: Bấm 2 thiết bị để nối" : "Chế độ: Di chuyển & Chọn");
+      if (is3dMode) {
+        const nw = topo3dWrap.clientWidth || 720;
+        const nh = topo3dWrap.clientHeight || 500;
+        t3d.camera.aspect = nw / nh;
+        t3d.camera.updateProjectionMatrix();
+        t3d.renderer.setSize(nw, nh);
+        rebuild3dTopology();
+      }
     }
 
     function findShortestPath(srcId, dstId) {
@@ -375,6 +679,7 @@
           if (ipEl) { ipEl.focus(); ipEl.select(); }
         });
         document.getElementById("simEnableLinkBtn")?.addEventListener("click", () => {
+          if (is3dMode) set3dMode(false);
           if (!linkMode) linkBtn.click();
         });
         document.getElementById("simRetryBtn")?.addEventListener("click", runPacketSim);
@@ -446,6 +751,7 @@
           simState.packetPos = { x, y };
           const pktEl = document.getElementById("topoLivePacket");
           if (pktEl) pktEl.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+          if (is3dMode) sync3dPacketPos();
           if (t < 1) {
             simState.rafId = requestAnimationFrame(step);
             return;
@@ -801,6 +1107,7 @@
       ` : "";
 
       svg.innerHTML = linkEls + nodeEls + packetEl;
+      if (is3dMode) rebuild3dTopology();
 
       svg.querySelectorAll(".topo-link").forEach((el) => {
         el.addEventListener("click", (e) => {
@@ -979,6 +1286,7 @@
     });
 
     linkBtn.addEventListener("click", () => {
+      if (is3dMode) set3dMode(false);
       linkMode = !linkMode;
       linkSourceId = null;
       linkBtn.innerHTML = `${I("link", "svg-ico-sm")} Nối dây: ${linkMode ? "BẬT" : "TẮT"}`;
@@ -1015,6 +1323,7 @@
       window.NetWizUI.toast("Đã chuyển sơ đồ sang trạng thái Lưu trữ.", "info");
       loadTopologies();
     });
+    topo3dToggleBtn.addEventListener("click", () => set3dMode(!is3dMode));
     runSimBtn.addEventListener("click", runPacketSim);
     stopSimBtn.addEventListener("click", () => {
       stopPacketSim(true);
