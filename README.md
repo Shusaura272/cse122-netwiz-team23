@@ -1,7 +1,7 @@
 # NetWiz — Hệ thống hỗ trợ giảng dạy và học tập môn Mạng máy tính
 
-> **Đề tài:** BTL-23 · **Học phần:** Phát triển Ứng dụng Web Cơ bản (CSE122)  
-> **Phiên bản:** `v6.1.0` · **Giao diện mặc định:** NetWiz v2 Midnight Cyber (hỗ trợ 4 theme: `midnight`, `fiber`, `matrix`, `light`)  
+> **Đề tài:** BTL-23 · **Nhóm Zero** · **Học phần:** Phát triển Ứng dụng Web Cơ bản (CSE122)  
+> **Phiên bản:** `v6.3.1` · **Giao diện mặc định:** NetWiz v2 Midnight Cyber (hỗ trợ 4 theme: `midnight`, `fiber`, `matrix`, `light`)  
 > **Live Demo (GitHub Pages):** https://shusaura272.github.io/cse122-netwiz-team23/  
 > **Thiết kế Figma:** https://www.figma.com/design/K1d7Bd6cJjXd4xnqfUzBCg  
 > **Bảng công việc Trello (Public):** https://trello.com/b/pZ53gpBM/netwiz-bai-t%E1%BA%ADp-l%E1%BB%9Bn · **Trang đề tài LMS:** https://vietcodedi.id.vn/projects/topics/23?class=46  
@@ -24,12 +24,16 @@
 - **Mô phỏng Luồng Gói Tin Từng Bước + AI-1 Narrator (`student-packet-sim.html` & `visitor-packet-preview.html`):**
   - 14 bước trực quan hóa Đóng gói (L7 → L1), chuyển mạch qua Switch L2, định tuyến tại Router R1 (giảm TTL `64 → 63`, đổi MAC mới, giữ nguyên IP) và Mở gói tại Server.
   - 4 kịch bản **HTTP (:80)**, **HTTPS (:443)**, **DNS (UDP :53)**, **ICMP Ping (L3)**; chế độ 2D/3D, terminal mini và **AI-1 Packet Flow Narrator** lưu log vào `aiTutorLogs`.
-- **Topology Editor Kéo–Thả SVG + AI-2 Topology Advisor (`student-topology-editor.html` & `teacher-topology-builder.html`):**
+- **Topology Editor Kéo–Thả SVG + AI-2 Topology Advisor + Chạy gói tin 2D/3D (`student-topology-editor.html` & `teacher-topology-builder.html`):**
   - Kéo thả PC, Switch, Router, Hub, Server; nối/xóa dây cáp; kiểm tra lỗi IP trùng/thiếu/thiết bị cô lập; lưu nháp, lưu chính thức và lưu trữ.
-  - Tích hợp **AI-2 Topology Advisor** theo đủ luồng `Input → Validation → Processing → Result → Explanation → Accept / Edit / Reject → Save` (có cảnh báo quá tải 1 Switch khi `> 40 PC` và nút chuyển sang chế độ thủ công).
+  - **Chạy gói tin trực tiếp trên sơ đồ tự vẽ & chế độ Xem 3D (Three.js render-on-demand):** chọn Nguồn → Đích, tìm đường ngắn nhất (BFS), tự dừng báo đỏ **`LỖI`** tại đúng thiết bị sai (đứt dây, thiếu/trùng IP, khác subnet `/24` thiếu Router L3) kèm nút sửa ngay tại chỗ; chuyển đổi mượt **2D / 3D** xoay 360°.
+  - Tích hợp **AI-2 Topology Advisor** theo đủ luồng `Input → Validation → Processing → Result → Explanation → Accept / Edit / Reject → Save` (có cảnh báo quá tải 1 Switch khi `> 40 PC`, ghi log cả `reject` và nút chuyển sang chế độ thủ công).
 - **Bảng tính Subnet 32-bit & Nộp bài tập (`student-network-calculation.html`):**
-  - Tính Network, Broadcast, Subnet Mask, dải Host, số host khả dụng kèm bảng **32-bit nhị phân** tô màu Network/Host theo thời gian thực.
-  - Sinh viên nộp bài có validate inline và **chỉnh sửa lại bài nộp khi đang ở trạng thái `pending`**.
+  - Tính Network, Broadcast, Subnet Mask, dải Host, số host khả dụng kèm bảng **32-bit nhị phân** và **3 nút chọn nhanh ví dụ (`/24`, `/26`, `/30`)**.
+  - Sinh viên nộp bài có validate inline, khóa nút chống bấm đúp (`try/catch/finally`) và **chỉnh sửa lại bài nộp khi đang ở trạng thái `pending`**.
+- **Áp dụng kiến thức nâng cao Chương 7–8–9 CSE122 (Bonus):**
+  - `fetchWithRetry` (tự thử lại khi lỗi mạng/5xx) & `URLSearchParams` trong `js/api.js`, đồng bộ bộ lọc tìm kiếm/phân trang lên URL (`history.replaceState`) trên trang Bài tập & Quản lý Người dùng.
+  - Tách UI Components tái sử dụng trong `js/components.js` (`SkeletonRows`, `PaginationBar`, `EmptyState`), hiệu ứng **Skeleton Loading** thuần CSS (`@keyframes nw-shimmer`), **Phân trang (`Pagination`)** 5 dòng/trang, và tối ưu **Accessibility** (`:focus-visible`, `role="status"`, `aria-live="polite"`).
 - **Thẻ Giao thức 3D & Minigame (`student-protocol-flashcards.html`):**
   - Lật thẻ 3D ôn số cổng TCP/UDP/IP, bảng tra cứu nhanh, minigame 5 câu, đầy đủ trạng thái `loading / empty / error`.
 - **CRUD đầy đủ trên 12 thực thể (`db.json`):** Người dùng, Khóa học (`courses`), Chương học (`chapters`), Bài giảng (`lessons`), Thiết bị mẫu (`devices`), Giao thức (`protocols`), Tô pô (`topologies`), Bài tập (`exercises`), Bài nộp (`submissions`), Góp ý (`feedbacks`), Thông báo (`notifications`), Nhật ký AI (`aiTutorLogs`).
@@ -92,6 +96,7 @@ netwiz/
 │   ├── seed-data.js
 │   ├── api.js
 │   ├── main.js
+│   ├── components.js
 │   ├── data/
 │   │   ├── ch1-2.js
 │   │   ├── ch3-4.js
