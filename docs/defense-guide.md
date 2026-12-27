@@ -1,50 +1,59 @@
-# Tài liệu Chuẩn bị Bảo vệ & Bản đồ Mã nguồn — NetWiz (BTL-23 CSE122)
+# Tài liệu Chuẩn bị Bảo vệ & Bản đồ Mã nguồn — NetWiz (BTL-23 CSE122 · v6.3.1)
 
-Tài liệu này giúp cả 3 thành viên (Vũ Minh Phương, Lưu Quốc Đạt, Lê Quang Minh) nắm nhanh vị trí file/hàm để quay video OBS và trả lời/sửa code trực tiếp 5–10 phút trước giảng viên.
+Tài liệu này giúp cả 3 thành viên **Nhóm Zero** (Vũ Minh Phương — `2551271201`, Lưu Quốc Đạt — `2551271131`, Lê Quang Minh — `2551271182`) nắm nhanh vị trí file/hàm để quay video OBS và trả lời/sửa code trực tiếp 5–10 phút trước giảng viên.
 
 ---
 
-## 1. Bản đồ Mã nguồn (File → Hàm → Trách nhiệm)
+## 1. Bản đồ Mã nguồn đầy đủ (File → Hàm → Trách nhiệm)
 
 | File | Hàm / Biến chính | Chức năng phụ trách |
 |---|---|---|
-| `js/api.js` | `NetWizAPI.getAll`, `getById`, `create`, `update`, `remove`, `resetDemoData`, `getMode` | Lớp giao tiếp dữ liệu: tự dò JSON Server `localhost:3000`, fallback tự động sang `LocalStorage` (`netwiz_db_v1`). |
+| `js/api.js` | `NetWizAPI.getAll(entity, queryParams)`, `getById`, `create`, `update`, `remove`, `fetchWithRetry`, `resetDemoData`, `getMode` | Lớp giao tiếp dữ liệu: tự dò JSON Server `localhost:3000` (kèm `fetchWithRetry` tự thử lại khi lỗi mạng/5xx và `URLSearchParams`), fallback tự động sang `LocalStorage` (`netwiz_db_v1`). |
 | `js/seed-data.js` | `window.NETWIZ_SEED` | Dữ liệu khởi tạo 12 thực thể đồng bộ với `db.json`. |
-| `js/main.js` | `NetWizUI.renderHeaderAndSidebar`, `icon`, `toast`, `renderLoading`, `renderError`, `statusBadge`, `escapeHtml`, `setTheme`, `renderThemePicker` | Topbar, Sidebar theo vai trò, hệ thống 4 theme (`midnight`, `fiber`, `matrix`, `light`), icon SVG và banner chế độ Lab. |
-| `js/modules/lessons.js` | `NetWizLessons.initLessonsPage` | Hiển thị 25 bài học, 40 câu quiz, 5 bài lab từ `js/data/ch1-2.js`, `ch3-4.js`, `ch5.js`, `tlu-extras.js`. |
-| `js/modules/packet-sim.js` | `NetWizPacketSim.initPacketSimulator`, `buildScenario`, `LAB_CONFIGS` | Mô phỏng 14 bước TCP/IP (HTTP/HTTPS/DNS/ICMP), 2D/3D, Lab mode có gate questions, **AI-1 Packet Flow Narrator**. |
-| `js/modules/topology.js` | `NetWizTopology.initTopologyEditor`, `buildAiProposal`, `runAiAdvisor`, `validateTopology`, `renderCanvas` | Canvas SVG kéo–thả (`800×500`), nối/xóa cáp, kiểm tra lỗi IP/Hub/cô lập, **AI-2 Topology Advisor** và lưu nháp/lưu trữ. |
-| `js/modules/subnet-calc.js` | `NetWizSubnet.initSubnetPage`, `calcSubnet`, `renderBitRow`, `renderSubmissions` | Tính Subnet 32-bit bằng phép toán bit, hiển thị 32 bit màu, nộp bài tập validate inline và **sửa bài khi `pending`**. |
-| `js/modules/flashcards.js` | `NetWizFlashcards.initFlashcardsPage`, `loadProtocols`, `renderCard`, `startQuiz` | Lật thẻ 3D giao thức, lọc TCP/UDP/IP, bảng tra cứu, minigame 5 câu, đủ trạng thái `loading / empty / error`. |
-| `js/modules/teacher-pages.js` | `initTeacherDashboard`, `initTeacherExerciseBuild`, `initTeacherGrading`, `initTeacherAnalysis` | Dashboard GV, CRUD bài tập (`exercises`) & bài giảng (`lessons`), chấm điểm `submissions`, phân tích tỷ lệ đạt. |
-| `js/modules/admin-pages.js` | `initAdminDashboard`, `initAdminUsers`, `initAdminDeviceConfig` | Dashboard Admin, CRUD `users` + đóng vai tài khoản, CRUD 4 bảng `devices`, `chapters`, `courses`, `protocols`. |
-| `js/modules/visitor-pages.js` | `initVisitorFeedback` | Gửi góp ý chủ đề mới (`feedbacks`) và xem danh sách góp ý đã tiếp nhận. |
-| `css/style.css` & `css/responsive.css` | `:root`, `[data-theme="..."]`, `.card`, `.data-table`, `.grid-2/3/4`, `@media` | Hệ thống biến màu 4 theme, layout dashboard, component dùng chung và responsive mobile/tablet. |
+| `js/main.js` | `NetWizUI.renderHeaderAndSidebar`, `icon`, `toast`, `renderLoading`, `renderError`, `statusBadge`, `escapeHtml`, `setTheme`, `renderThemePicker` | Topbar, Sidebar theo vai trò, 4 theme (`midnight`, `fiber`, `matrix`, `light`), icon SVG, chống XSS (`escapeHtml`), và A11y `role="status"` + `aria-live="polite"` cho toast. |
+| `js/components.js` | `NetWizComponents.SkeletonRows`, `PaginationBar`, `EmptyState` | Tập hợp UI Component thuần tái sử dụng theo tư duy *Props xuống – Event lên* (Bonus Chương 9). |
+| `js/modules/lessons.js` | `NetWizLessons.initLessonsPage` | Hiển thị 25 bài học, 40 câu quiz (đã kiểm chứng CRC `1011`, Checksum `0110110101111011`), 5 bài lab từ `js/data/ch1-2.js`, `ch3-4.js`, `ch5.js`, `tlu-extras.js`. |
+| `js/modules/packet-sim.js` | `NetWizPacketSim.initPacketSimulator`, `buildScenario`, `LAB_CONFIGS` | Mô phỏng 14 bước TCP/IP (HTTP/HTTPS/DNS/ICMP), 2D/3D, Lab mode có câu hỏi cổng (gate questions), **AI-1 Packet Flow Narrator** lưu `aiTutorLogs`. |
+| `js/modules/topology.js` | `initTopologyEditor`, `buildAiProposal`, `runAiAdvisor`, `validateTopology`, `findShortestPath`, `evaluateTopologyPacket`, `runPacketSim`, `set3dMode`, `buildDeviceMesh3d`, `rebuild3dTopology` | Canvas SVG kéo–thả (`800×500`), nối/xóa cáp, kiểm tra lỗi, **AI-2 Topology Advisor** (có log cả `accept`/`reject`/`report`), **chạy gói tin trực tiếp trên sơ đồ tự vẽ** (BFS + dừng báo đỏ `LỖI` tại đúng thiết bị sai, `hopDuration = 520`ms) và nút **Xem 3D / Về 2D** bằng Three.js render-on-demand. |
+| `js/modules/student-dashboard.js` | `NetWizStudentDash.initStudentDashboard` | Dashboard SV dùng `Promise.all`, chuẩn hóa điểm trung bình về thang `/10` theo điểm tối đa của từng bài tập, đồng bộ tiến độ 5 chương. |
+| `js/modules/subnet-calc.js` | `NetWizSubnet.initSubnetPage`, `calcSubnet`, `renderBitRow`, `renderSubmissions` | Tính Subnet 32-bit bằng phép toán bit, 3 nút chọn nhanh ví dụ (`/24`, `/26`, `/30`), nộp bài validate inline, **sửa bài khi `pending`**, khóa nút submit trong `try/catch/finally` chống bấm đúp. |
+| `js/modules/flashcards.js` | `NetWizFlashcards.initFlashcardsPage`, `loadProtocols`, `renderCard`, `startQuiz` | Lật thẻ 3D giao thức đọc từ API (`protocols` active), lọc TCP/UDP/IP, bảng tra cứu, minigame 5 câu, đủ trạng thái `loading / empty / error`. |
+| `js/modules/teacher-pages.js` | `initTeacherDashboard`, `initTeacherExerciseBuild`, `initTeacherGrading`, `initTeacherAnalysis` | Dashboard GV, CRUD bài tập & bài giảng (có `try/catch/finally` + đồng bộ bộ lọc lên URL bằng `URLSearchParams` & `history.replaceState`), chấm điểm `submissions` (đủ `loading/error retry`), phân tích lớp (chuẩn hóa thang `/10`). |
+| `js/modules/admin-pages.js` | `initAdminDashboard`, `initAdminUsers`, `initAdminDeviceConfig` | Dashboard Admin; Quản lý người dùng có **Skeleton Loading + Phân trang (`PAGE_SIZE = 5`) + đồng bộ `?q=&role=&page=` bằng `URLSearchParams`** + đóng vai tài khoản; CRUD 4 bảng `devices` (có sẵn lọc `#devTypeFilter`), `chapters`, `courses`, `protocols`. |
+| `js/modules/visitor-pages.js` | `initVisitorFeedback` | Gửi góp ý chủ đề (`feedbacks`), lọc danh mục, đủ trạng thái `loading / empty / error (+ nút Thử lại)`. |
+| `css/style.css` & `css/responsive.css` | `:root`, `[data-theme="..."]`, `.skeleton-line`, `@keyframes nw-shimmer`, `:focus-visible`, `.pagination-bar`, `.grid-2/3/4`, `@media` | Biến màu 4 theme, hiệu ứng Skeleton shimmer thuần CSS (0 `backdrop-filter`), A11y focus-visible, layout dashboard & responsive mobile/tablet. |
 
 ---
 
-## 2. Hướng dẫn 5 bài sửa code nhanh (5–10 phút) khi bảo vệ
+## 2. Câu trả lời nhanh 10 giây cho phần Bonus (Chương 7–8–9) & Nâng cao
 
-### Bài 1: Thêm bộ lọc theo loại thiết bị (`admin-device-config.html` & `js/modules/admin-pages.js`)
-1. Mở `pages/admin/admin-device-config.html`, trong `.card-header` của bảng **Danh sách Thiết bị Mẫu**, thêm thẻ `<select>`:
+- **Chương 7 (`async/await`, `Promise.all`, `finally`):** *"Em dùng `async/await` và `Promise.all` để tải dữ liệu song song không làm đơ giao diện; bọc `try/catch/finally` để luôn mở lại nút submit chống bấm đúp."*
+- **Chương 8 (`fetchWithRetry`, `URLSearchParams`, Skeleton, Pagination):** *"Em nâng cấp `js/api.js` có `fetchWithRetry` tự thử lại khi lỗi mạng; dùng Skeleton Loading bằng CSS thuần lúc tải bảng; chia trang bằng `.slice()` (5 dòng/trang) và lưu bộ lọc/trang hiện tại lên URL bằng `URLSearchParams` nên bấm F5 không mất lọc."*
+- **Chương 9 (Component Thinking, A11y, Security):** *"Em tách các thành phần dùng lại vào `js/components.js` theo nguyên tắc Props xuống – Event lên; chống XSS bằng `escapeHtml`; tối ưu bàn phím bằng `:focus-visible` và `aria-live=\"polite\"` cho thông báo."*
+- **Chạy gói tin 2D/3D trên Topology (`TASK-15`):** *"Em coi các thiết bị (`nodes`) và dây cáp (`links`) như đồ thị rồi dùng BFS tìm đường từ Nguồn sang Đích; gặp thiếu/trùng IP, đứt dây hay khác mạng `/24` thiếu Router thì dừng báo đỏ đúng thiết bị lỗi để SV sửa, và có nút Xem 3D bằng Three.js render theo yêu cầu nên không bị lag."*
+
+---
+
+## 3. Hướng dẫn 5 bài sửa code nhanh (5–10 phút) khi bảo vệ
+
+### Bài 1: Thêm bộ lọc trạng thái cho bảng Giao thức (`admin-device-config.html` & `js/modules/admin-pages.js`)
+*(Lưu ý: Bảng Thiết bị Mẫu đã có sẵn bộ lọc loại `#devTypeFilter`; nếu thầy yêu cầu thêm bộ lọc mới cho bảng khác, làm tương tự như sau):*
+1. Mở `pages/admin/admin-device-config.html`, trong `.card-header` của bảng **Quản lý Giao thức**, thêm thẻ `<select>`:
    ```html
-   <select id="devTypeFilter" class="form-select" style="width:auto;">
-     <option value="ALL">Tất cả loại</option>
-     <option value="PC">PC</option>
-     <option value="Switch">Switch</option>
-     <option value="Router">Router</option>
-     <option value="Hub">Hub</option>
-     <option value="Server">Server</option>
+   <select id="protoStatusFilter" class="form-select" style="width:auto;">
+     <option value="ALL">Tất cả trạng thái</option>
+     <option value="active">Đang hoạt động</option>
+     <option value="disabled">Vô hiệu hóa</option>
    </select>
    ```
 2. Mở `js/modules/admin-pages.js` trong `initAdminDeviceConfig()`:
-   - Lấy `const devTypeFilter = document.getElementById("devTypeFilter");`.
-   - Trong `renderDevices()`, sau khi `const all = await window.NetWizAPI.getAll("devices");`, lọc:
+   - Lấy `const protoStatusFilter = document.getElementById("protoStatusFilter");`.
+   - Trong `renderProtocols()`, sau khi `const all = await window.NetWizAPI.getAll("protocols");`, lọc:
      ```js
-     const tf = devTypeFilter ? devTypeFilter.value : "ALL";
-     const list = tf === "ALL" ? all : all.filter((d) => d.type === tf);
+     const sf = protoStatusFilter ? protoStatusFilter.value : "ALL";
+     const list = sf === "ALL" ? all : all.filter((p) => (p.status || "active") === sf);
      ```
-   - Gắn sự kiện `devTypeFilter?.addEventListener("change", renderDevices);`.
+   - Gắn sự kiện `protoStatusFilter?.addEventListener("change", renderProtocols);`.
 
 ---
 
@@ -97,7 +106,7 @@ Ví dụ thêm trường **Băng thông (Mbps)** (`devSpeed`) vào form thiết 
 ---
 
 ### Bài 4: Xử lý khi API trả về mảng rỗng hoặc lỗi mạng
-Mẫu chuẩn đang dùng xuyên suốt dự án (`NetWizUI.renderLoading` & `NetWizUI.renderError`):
+Mẫu chuẩn đang dùng xuyên suốt dự án (`NetWizUI.renderLoading` / `NetWizComponents.SkeletonRows` & `NetWizUI.renderError`):
 ```js
 async function loadData() {
   window.NetWizUI.renderLoading(containerEl, "Đang tải dữ liệu...");
@@ -117,11 +126,14 @@ async function loadData() {
 
 ---
 
-### Bài 5: Kiểm tra và chỉnh sửa responsive cho mobile
+### Bài 5: Kiểm tra Responsive & Quy trình Commit nhanh khi sửa live
 1. Mở DevTools (`F12`) → bấm **Toggle Device Toolbar** (`Ctrl + Shift + M`) → chọn `375×812` (iPhone) và `768×1024` (iPad).
-2. Kiểm tra các điểm dễ tràn ngang:
-   - Thanh `.toolbar`: đảm bảo có `flex-wrap: wrap;` và input không đặt `min-width` quá `320px`.
-   - Bảng dữ liệu: luôn bọc trong `<div class="table-wrap">` (`overflow-x: auto;`).
-   - Lưới `.grid-4`, `.grid-3`, `.grid-2`: trong `css/responsive.css` tại `@media (max-width: 768px)` gom về `grid-template-columns: 1fr;`.
-   - Sidebar: ẩn mặc định trên mobile và bật qua nút `#sidebarToggleBtn` (`.sidebar.open`).
-3. Sau khi sửa CSS/JS, tăng tham số `?v=8` (hoặc hard reload `Ctrl + Shift + R`) để trình duyệt nạp file mới nhất.
+2. Kiểm tra: `.toolbar` có `flex-wrap: wrap;`, bảng bọc trong `.table-wrap`, `.grid-4/.grid-3/.grid-2` gom về 1 cột ở `@media (max-width: 768px)` trong `css/responsive.css`, sidebar bật qua `#sidebarToggleBtn`.
+3. Mẹo chỉnh nhanh trên Topology Editor: tìm `const hopDuration = 520;` trong `js/modules/topology.js` để tăng/giảm tốc độ chạy gói tin.
+4. Quy trình commit & push ngay sau khi sửa live:
+   ```bash
+   git status
+   git add <duong-dan-file-vua-sua>
+   git commit -m "fix: mo ta ngan gon thay doi vua sua"
+   git push origin <ten-nhanh>
+   ```
